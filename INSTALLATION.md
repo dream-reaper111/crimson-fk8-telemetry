@@ -1,5 +1,7 @@
 # Installation
 
+For V10, install optional dependencies in a virtual environment when needed: `requirements-obd.txt` for live standard diagnostics, `requirements-ble.txt` for BLE discovery, `requirements-wireless.txt` for the separate authenticated stream, and `requirements-report.txt` for PDF reports. The simulator and core SQLite recorder use the standard library. [README.md](README.md) has the exact bench, Pi, recording, export and removal commands. V9 instructions below remain for compatibility.
+
 ## Pop!_OS or other Linux bench host
 
 ```bash

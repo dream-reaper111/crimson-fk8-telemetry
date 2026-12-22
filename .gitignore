@@ -15,6 +15,12 @@ __pycache__/
 *.db-*
 *.sqlite-*
 *.gpx
+*.geojson
+*.candump
+*.nmea
+*.pem
+*.crt
+receipts/
 *.pdf
 !docs/*.pdf
 private/

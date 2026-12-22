@@ -1,5 +1,13 @@
 # Changelog
 
+## V10 development branch
+
+- Added bounded offline classic CAN replay and a validated subset of DBC decoding, with live interpretation gated by verified IDs.
+- Added local GPS parsing/route export, multi-vehicle maintenance storage, measured-only health observations and PDF session review.
+- Added opt-in authenticated WebSocket telemetry with expiring/revocable tokens and a TLS gate for non-loopback binding.
+- Added backup, dry-run retention, optional Pi recorder service, display brightness, auto theme, low-power rendering and warning thresholds.
+- Preserved the standalone simulator, owner photo, V1/V2 browser sessions, V9 SQLite and legacy JSONL recordings.
+
 ## V9 development branch
 
 - Added 53-channel availability and provenance registry to the read-only bridge.

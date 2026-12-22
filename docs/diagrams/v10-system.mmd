@@ -1,0 +1,13 @@
+flowchart LR
+  V[2017 FK8 OBD socket] --> A[ELM327 Mode 01]
+  A --> P[Pi 4/5 read-only bridge]
+  P --> S[(SQLite WAL recorder)]
+  P --> H[Standalone HTML dashboard]
+  P --> W[Optional authenticated WebSocket]
+  W --> T[Enrolled tablet client]
+  T -->|SSH tunnel for HTTP dashboard| H
+  C[Verified silent SocketCAN interface] --> M[Passive CAN monitor]
+  G[USB GPS or local gpsd] --> R[Closed-course route module]
+  F[Factory loom] --> X[Proposed matched pass-through T-harness]
+  X --> U[Factory head unit]
+  X -. unverified optional branch .-> C
