@@ -40,6 +40,7 @@ The SQLite recorder runs until stopped or its storage limit is reached. It does 
 
 ```bash
 python3 scripts/session_report.py sessions/fk8.sqlite SESSION_ID /tmp/fk8-report.pdf
+python3 scripts/v11_report.py sessions/fk8.sqlite SESSION_ID /tmp/fk8-dossier.pdf
 ```
 
 Backups are verified and never overwrite an existing destination. Retention is a dry run unless `--apply` is supplied:
@@ -54,7 +55,7 @@ python3 scripts/retention.py sessions/fk8.sqlite --days 90
 The proposed Pi 5 or Pi 4 is the vehicle-side host. It would handle the USB adapter, local database and any later verified passive CAN or GPS hardware. The removable Android tablet is only a display and maintenance terminal. On 64-bit Raspberry Pi OS, the installer can create a bridge service and optional recorder service:
 
 ```bash
-bash scripts/install_raspberry_pi.sh --obd-port /dev/serial/by-id/YOUR_ADAPTER --record
+bash scripts/install_raspberry_pi.sh --obd-port /dev/serial/by-id/YOUR_ADAPTER --record --kiosk
 python3 scripts/system_health.py
 systemctl --user status crimson-fk8.service crimson-fk8-recorder.service
 bash scripts/uninstall_raspberry_pi.sh

@@ -3,10 +3,12 @@ set -euo pipefail
 root_dir="$(cd "$(dirname "$0")/.." && pwd)"
 obd_port=""
 record="false"
+kiosk="false"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --obd-port) obd_port="${2:-}"; shift 2 ;;
     --record) record="true"; shift ;;
+    --kiosk) kiosk="true"; shift ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -21,6 +23,13 @@ fi
 if [[ "${EUID}" -eq 0 ]]; then
   echo "Run as the target service user, not root." >&2
   exit 1
+fi
+if [[ "$kiosk" == "true" ]]; then
+  chromium_bin="$(command -v chromium || command -v chromium-browser || true)"
+  if [[ -z "$chromium_bin" ]]; then
+    echo "Install Chromium in the Raspberry Pi OS desktop before enabling --kiosk." >&2
+    exit 1
+  fi
 fi
 sudo apt-get update
 sudo apt-get install -y python3-venv python3-pip bluez iproute2
@@ -70,4 +79,25 @@ EOF
   systemctl --user daemon-reload
   systemctl --user enable --now crimson-fk8-recorder.service
 fi
-echo "Local bridge installed. OBD: ${obd_port:-disabled}. Background recording: ${record}."
+if [[ "$kiosk" == "true" ]]; then
+  kiosk_file="${HOME}/.config/systemd/user/crimson-fk8-kiosk.service"
+  cat > "$kiosk_file" <<EOF
+[Unit]
+Description=Crimson FK8 local fullscreen kiosk
+After=crimson-fk8.service graphical-session.target
+Wants=crimson-fk8.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=${chromium_bin} --kiosk --no-first-run --disable-session-crashed-bubble http://127.0.0.1:8765/
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
+EOF
+  systemctl --user daemon-reload
+  systemctl --user enable crimson-fk8-kiosk.service
+fi
+echo "Local bridge installed. OBD: ${obd_port:-disabled}. Background recording: ${record}. Kiosk configured: ${kiosk}."

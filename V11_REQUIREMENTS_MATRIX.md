@@ -12,7 +12,7 @@ Audited against V10 commit `ea2ab9559174d73d097e4e036c55dc726ed09d43` on 2026-12
 | CAN classic replay | Working | Preserved | IMPLEMENTED AND VERIFIED |
 | Advanced DBC and CAN FD | Classic simple subset | Multiplex, Intel/Motorola, signed, scale, extended ID and FD **offline** decoding | IMPLEMENTED AND VERIFIED |
 | Live FK8 CAN interpretation | No authorized definitions | Live gate still requires independently verified IDs | BLOCKED |
-| Pi 4/5 systemd and recorder | Installer provided | Preserved; no Pi hardware bench | IMPLEMENTED — HARDWARE UNTESTED |
+| Pi 4/5 systemd, recorder and kiosk | Installer provided | Optional fullscreen Chromium user service with reversible removal; no Pi hardware bench | IMPLEMENTED — HARDWARE UNTESTED |
 | Ignition shutdown | Documentation only | Pure state machine and simulated inputs; no physical control | SIMULATION ONLY |
 | Authenticated wireless | WSS option, token revoke | HTTPS static dashboard, private cert tool and thread-safe revocation | IMPLEMENTED AND VERIFIED |
 | Private AP and BLE pairing | Discovery only | No automated AP or sensor profile pairing | NOT IMPLEMENTED |
@@ -24,7 +24,7 @@ Audited against V10 commit `ea2ab9559174d73d097e4e036c55dc726ed09d43` on 2026-12
 | Fully unified live maintenance UI | Two stores | CLI migration; browser journal still writes localStorage | PARTIAL |
 | Factory Display Audio harness | Concept only | Updated dossier and diagrams; no terminal assignments | BLOCKED |
 | Hardware readiness | Host snapshot | Individual statuses and JSON report; no car/Pi hardware present | IMPLEMENTED AND VERIFIED |
-| Advanced PDF with all data sources | Session PDF | Existing PDF preserved; unified multi-source report pending | PARTIAL |
+| Advanced PDF with all data sources | Session PDF | Six-page local PDF with photo, measured charts, GPS, maintenance, receiver, readiness and quality; Hondata and DTC sections pending | PARTIAL |
 | Vehicle profiles | Six profile records | Profiles retained; only 2017–19 FK8 enabled | PARTIAL |
 | Genuine six-hour endurance | Accelerated V10 test | Wall-clock synthetic soak started; completion requires final record | PARTIAL |
 

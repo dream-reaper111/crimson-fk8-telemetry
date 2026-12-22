@@ -8,7 +8,7 @@ Development base: `ea2ab9559174d73d097e4e036c55dc726ed09d43`, `feature/v10-vehic
 |---|---|---:|---|
 | V9 | Offline simulator, owner photo, read-only OBD bridge, 31+ baseline channels, session compatibility | 23 Python tests | No owner-vehicle bench validation |
 | V10 | 58-channel registry, 16 pages, persistent SQLite sessions, basic passive CAN/DBC, GPS route logic, maintenance, authenticated WSS and PDF | 41 Python tests | Pi/Cobra/radio interfaces untested |
-| V11 | Conceptual WebGL twin and fallback; offline advanced DBC/CAN FD; private GPS and receiver stores; measured per-vehicle models; HTTPS; readiness app and journal migration | 48 Python tests | Same hardware gate; no physical vehicle claims |
+| V11 | Conceptual WebGL twin and fallback; offline advanced DBC/CAN FD; private GPS and receiver stores; measured per-vehicle models; HTTPS; readiness app and journal migration | 49 Python tests | Same hardware gate; no physical vehicle claims |
 
 ## Delivered and verified in software
 
@@ -17,13 +17,13 @@ Development base: `ea2ab9559174d73d097e4e036c55dc726ed09d43`, `feature/v10-vehic
 - **IMPLEMENTED AND VERIFIED:** SQLite GPS routes, validated GPX/GeoJSON import, NMEA/gpsd recorder path, local exports and source labels; SQLite external receiver alert history with deduplication; non-destructive browser maintenance journal migration with duplicate detection.
 - **IMPLEMENTED AND VERIFIED:** per-vehicle versioned statistical baselines from independent measured OBD source timestamps, with provenance and explainable inspection prompts. Simulated, derived, stale and malformed values are excluded. No mechanical diagnosis is generated.
 - **IMPLEMENTED AND VERIFIED:** authenticated HTTPS dashboard with TLS required outside loopback, owner token expiry/revocation, self-signed private certificate provisioning and a read-only hardware readiness application. An SQLite cross-thread access error found during real TLS testing was repaired.
-- **IMPLEMENTED AND VERIFIED:** all inherited V10 pages, the 58-channel registry and recording formats remain in place. A six-profile selector previews status; experimental choices do not alter vehicle adapters.
+- **IMPLEMENTED AND VERIFIED:** a six-page multi-source PDF dossier renders the original owner photo, independent measured trends, data quality, GPS route, maintenance, receiver history and hardware readiness when supplied; unavailable data is identified. All inherited V10 pages, the 58-channel registry and recording formats remain in place. A six-profile selector previews status; experimental choices do not alter vehicle adapters.
 
 ## Partial, blocked and untested
 
 - **PARTIAL:** The twin is conceptual geometry, not a dimensional FK8 scan. Brake temperature, sensor location calibration and most subsystem overlays have no verified live signals. The existing 16 pages remain; the UI mode names are represented through existing pages and controls rather than a new mode router.
-- **PARTIAL:** GPS history has SQLite storage and import/export, but no licensed offline map tiles or synchronized interactive route playback. Maintenance migration uses a CLI; the browser journal still writes its original localStorage data. Unified multi-source PDF reporting and live maintenance editing are pending.
-- **IMPLEMENTED — HARDWARE UNTESTED:** Pi 4/5 installer/systemd bridge, read-only OBD and passive SocketCAN paths, GPSD and BLE discovery require target hardware verification. Pi kiosk/watchdog/AP configuration is not automated by V11.
+- **PARTIAL:** GPS history has SQLite storage and import/export, but no licensed offline map tiles or synchronized interactive route playback. Maintenance migration uses a CLI; the browser journal still writes its original localStorage data. Live maintenance editing remains pending.
+- **IMPLEMENTED — HARDWARE UNTESTED:** Pi 4/5 installer/systemd bridge, optional recorder and fullscreen Chromium kiosk, read-only OBD and passive SocketCAN paths, GPSD and BLE discovery require target hardware verification. Watchdog and AP configuration are not automated by V11.
 - **SIMULATION ONLY:** `power_controller.py` models ignition ON/OFF/UNKNOWN and a delayed shutdown decision. Physical ignition sensing and power control remain disabled.
 - **BLOCKED:** direct Cobra RAD 480i alert streaming has no documented authorized alert API in the available manufacturer material. The external feed remains usable. Exact Display Audio connector assignments are blocked on radio part number, market, amplifier option and matching authorized factory drawing. The unused Honda 12-pin service cavity remains disconnected.
 - **NOT IMPLEMENTED:** CAN injection, actuator control, ECU programming, security bypass, detector interference and automatic development-host network changes. These are outside this project's permitted read-only design.

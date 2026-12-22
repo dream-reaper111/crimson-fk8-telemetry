@@ -41,6 +41,7 @@ python3 scripts/gps_record.py sessions/gps.sqlite --gpsd --seconds 60
 python3 scripts/import_service_journal.py sessions/maintenance.sqlite fk8-2017-2019 /tmp/FK8_service.json --vehicle-description "Owner red 2017 FK8"
 python3 scripts/receiver_record.py /tmp/authorized-receiver.json sessions/receiver.sqlite --seconds 60
 python3 scripts/hardware_readiness.py --output /tmp/fk8-readiness.json
+python3 scripts/v11_report.py sessions/fk8.sqlite SESSION_ID /tmp/fk8-dossier.pdf --vehicle fk8-2017-2019 --gps-db sessions/gps.sqlite --route-id ROUTE_ID --maintenance-db sessions/maintenance.sqlite --receiver-db sessions/receiver.sqlite --readiness /tmp/fk8-readiness.json
 ```
 
 The journal command creates the vehicle row if needed and leaves the source JSON untouched. The DBC command is **bench decoding only**; a DBC file alone never authorizes live FK8 signal interpretation.
@@ -48,9 +49,9 @@ The journal command creates the vehicle row if needed and leaves the source JSON
 On Raspberry Pi OS 64-bit, the existing systemd installer can be used after target verification:
 
 ```bash
-bash scripts/install_raspberry_pi.sh --obd-port /dev/serial/by-id/YOUR_ADAPTER --record
+bash scripts/install_raspberry_pi.sh --obd-port /dev/serial/by-id/YOUR_ADAPTER --record --kiosk
 python3 scripts/hardware_readiness.py --obd-device /dev/serial/by-id/YOUR_ADAPTER --recording-database sessions/fk8.sqlite
 bash scripts/uninstall_raspberry_pi.sh
 ```
 
-Power-controller GPIO, ignition detection, watchdog configuration and private AP creation remain disabled. An automotive protected power design and bench results are prerequisites.
+`--kiosk` requires a Raspberry Pi OS desktop with Chromium already installed. It enables a user service for the next graphical session and is removed by the uninstaller. Power-controller GPIO, ignition detection, watchdog configuration and private AP creation remain disabled. An automotive protected power design and bench results are prerequisites.
