@@ -19,6 +19,8 @@ UNITS = {
     "tirePressureRR": "kPa", "tireTempFL": "degF",
     "tireTempFR": "degF", "tireTempRL": "degF",
     "tireTempRR": "degF", "tractionControl": "state",
+    "chargeTemp": "degF", "gpsSpeed": "mph", "gpsAltitude": "m",
+    "brakeStatus": "state", "turboEfficiency": "ratio",
 }
 
 OBD_KEYS = frozenset({"rpm", "speed", "throttle", "load", "map", "baro",

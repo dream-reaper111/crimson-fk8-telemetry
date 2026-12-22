@@ -98,3 +98,14 @@ class SessionStore:
 
     def integrity(self):
         return self.db.execute("PRAGMA integrity_check").fetchone()[0]
+
+    def prune(self, before):
+        """Delete only closed sessions older than a caller-supplied cutoff."""
+        with self.db:
+            ids = [row[0] for row in self.db.execute(
+                "SELECT id FROM sessions WHERE ended_at IS NOT NULL AND ended_at<?", (before,))]
+            for session_id in ids:
+                self.db.execute("DELETE FROM bookmarks WHERE session_id=?", (session_id,))
+                self.db.execute("DELETE FROM samples WHERE session_id=?", (session_id,))
+                self.db.execute("DELETE FROM sessions WHERE id=?", (session_id,))
+        return len(ids)

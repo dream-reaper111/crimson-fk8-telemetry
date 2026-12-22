@@ -61,6 +61,8 @@ class BridgeTests(unittest.TestCase):
                 self.assertTrue(b"CRIMSON FK8" in r.read(), "Personalized HTML was not served")
             with urlopen(base + "/api/telemetry") as r:
                 self.assertEqual(json.load(r)["status"], "NOT_CONFIGURED")
+            with urlopen(base + "/api/version") as r:
+                self.assertEqual(json.load(r)["channels_registered"], 58)
             with self.assertRaises(HTTPError) as e:
                 urlopen(Request(base + "/api/telemetry", data=b"{}"))
             self.assertEqual(e.exception.code, 405)

@@ -9,9 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from receiver import Receiver
 from hondata import HondataFeed
-from telemetry_channels import normalize
+from telemetry_channels import UNITS, normalize
 
 ROOT = Path(__file__).resolve().parent
+VERSION = "10.0.0-dev"
 # Standard current-data OBD-II (Mode 01) services only.
 # (python-obd symbol, UI key, target Pint unit or None, freshness seconds)
 PIDS = (
@@ -173,6 +174,10 @@ def make_handler(telemetry, receiver=None, hondata=None):
                 mime = "application/json"
             elif self.path == "/api/receiver":
                 payload = json.dumps(receiver.snapshot(), allow_nan=False).encode()
+                mime = "application/json"
+            elif self.path == "/api/version":
+                payload = json.dumps({"version": VERSION, "channels_registered": len(UNITS),
+                                      "source": "local bridge"}).encode()
                 mime = "application/json"
             elif self.path in ("/", "/index.html", "/FK8_R_Telemetry.html"):
                 payload = (ROOT / "FK8_R_Telemetry.html").read_bytes()
