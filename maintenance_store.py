@@ -1,6 +1,9 @@
 """Local multi-vehicle maintenance records; no automatic fault diagnosis."""
 import sqlite3
 import time
+import datetime
+import hashlib
+import json
 from pathlib import Path
 
 SERVICE_TYPES = {"engine_oil", "transmission_fluid", "brake_fluid", "coolant",
@@ -33,6 +36,9 @@ class MaintenanceStore:
             CREATE TABLE IF NOT EXISTS modifications (
                 id INTEGER PRIMARY KEY, vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
                 installed_at REAL NOT NULL, description TEXT NOT NULL, part TEXT NOT NULL DEFAULT '');
+            CREATE TABLE IF NOT EXISTS browser_imports (
+                fingerprint TEXT PRIMARY KEY, vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+                service_id INTEGER NOT NULL REFERENCES services(id), imported_at REAL NOT NULL);
         """)
         self.db.commit()
 
@@ -104,3 +110,40 @@ class MaintenanceStore:
 
     def integrity(self):
         return self.db.execute("PRAGMA integrity_check").fetchone()[0]
+
+    def import_browser_journal(self, vehicle_id, content):
+        """Import V7 browser export without altering the original JSON file."""
+        document = json.loads(content)
+        if document.get("schema") != "fk8-service-v1" or not isinstance(document.get("entries"), list):
+            raise ValueError("Expected fk8-service-v1 export")
+        if len(document["entries"]) > 200:
+            raise ValueError("Journal exceeds V7 limit")
+        entries = []
+        for row in document["entries"]:
+            if not isinstance(row, dict) or not isinstance(row.get("note"), str) or not row["note"].strip():
+                raise ValueError("Invalid journal note")
+            date = datetime.date.fromisoformat(row["date"])
+            miles = row["mi"]
+            due = row.get("due")
+            if (type(miles) not in (int, float) or not 0 <= miles <= 1_000_000
+                    or due is not None and (type(due) not in (int, float) or not miles <= due <= 1_000_000)):
+                raise ValueError("Invalid journal mileage")
+            stamp = datetime.datetime.combine(date, datetime.time(), datetime.timezone.utc).timestamp()
+            note = row["note"].strip()[:120]
+            canonical = json.dumps([vehicle_id, date.isoformat(), miles, note, due], separators=(",", ":"))
+            fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
+            entries.append((fingerprint, stamp, round(miles), note, due))
+        inserted = 0
+        with self.db:
+            if not self.db.execute("SELECT 1 FROM vehicles WHERE id=?", (vehicle_id,)).fetchone():
+                raise ValueError("Vehicle must exist before import")
+            for fingerprint, stamp, miles, note, due in entries:
+                if self.db.execute("SELECT 1 FROM browser_imports WHERE fingerprint=?", (fingerprint,)).fetchone():
+                    continue
+                detail = f"Browser journal: {note}" + (f"; original due at {due:g} mi" if due is not None else "")
+                cur = self.db.execute("INSERT INTO services(vehicle_id,kind,serviced_at,odometer_mi,notes) VALUES(?,?,?,?,?)",
+                                      (vehicle_id, "other", stamp, miles, detail))
+                self.db.execute("INSERT INTO browser_imports VALUES(?,?,?,?)",
+                                (fingerprint, vehicle_id, cur.lastrowid, time.time()))
+                inserted += 1
+        return {"inserted": inserted, "duplicates": len(entries)-inserted}

@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import ssl
 import time
+import threading
 from pathlib import Path
 
 from datalog import snapshot as bridge_snapshot
@@ -29,7 +30,8 @@ class AccessStore:
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.path, timeout=5)
+        self.db = sqlite3.connect(self.path, timeout=5, check_same_thread=False)
+        self.lock = threading.RLock()
         os.chmod(self.path, 0o600)
         self.db.execute("CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, "
                         "expires_at REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL)")
@@ -37,13 +39,14 @@ class AccessStore:
         self.db.commit()
 
     def close(self):
-        self.db.close()
+        with self.lock:
+            self.db.close()
 
     def enroll(self, client_id, hours=24):
         if not client_id or len(client_id) > 64 or not 0 < hours <= 720:
             raise ValueError("Invalid client or expiration")
         token = secrets.token_urlsafe(32)
-        with self.db:
+        with self.lock, self.db:
             self.db.execute("INSERT INTO clients(id,token_hash,expires_at,created_at) VALUES(?,?,?,?)",
                             (client_id, hashlib.sha256(token.encode()).hexdigest(), time.time() + hours * 3600, time.time()))
             self.db.execute("INSERT INTO events(at,kind,client_id) VALUES(?,?,?)", (time.time(), "ENROLLED", client_id))
@@ -53,19 +56,20 @@ class AccessStore:
         if not isinstance(token, str) or len(token) > 128:
             return None
         digest = hashlib.sha256(token.encode()).hexdigest()
-        for client_id, expected, expires, revoked in self.db.execute(
-                "SELECT id,token_hash,expires_at,revoked FROM clients"):
-            if secrets.compare_digest(digest, expected) and not revoked and expires > time.time():
-                return client_id
+        with self.lock:
+            for client_id, expected, expires, revoked in self.db.execute(
+                    "SELECT id,token_hash,expires_at,revoked FROM clients"):
+                if secrets.compare_digest(digest, expected) and not revoked and expires > time.time():
+                    return client_id
         return None
 
     def revoke(self, client_id):
-        with self.db:
+        with self.lock, self.db:
             self.db.execute("UPDATE clients SET revoked=1 WHERE id=?", (client_id,))
             self.db.execute("INSERT INTO events(at,kind,client_id) VALUES(?,?,?)", (time.time(), "REVOKED", client_id))
 
     def failed(self):
-        with self.db:
+        with self.lock, self.db:
             self.db.execute("INSERT INTO events(at,kind) VALUES(?,?)", (time.time(), "AUTH_FAILED"))
 
 

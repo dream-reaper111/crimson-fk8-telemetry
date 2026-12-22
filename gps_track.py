@@ -4,6 +4,7 @@ import math
 import socket
 import time
 import xml.etree.ElementTree as ET
+import datetime
 
 EARTH_M = 6371008.8
 
@@ -44,6 +45,16 @@ def parse_nmea(line, timestamp=None):
         lat, lon = nmea_coord(parts[3], parts[4]), nmea_coord(parts[5], parts[6])
         speed = float(parts[7] or 0) * 0.514444
         altitude = None
+        if timestamp is None and parts[1] and parts[9]:
+            clock = parts[1].split(".")
+            date = parts[9]
+            year = int(date[4:6])
+            year += 2000 if year < 80 else 1900
+            moment = datetime.datetime(year, int(date[2:4]), int(date[:2]),
+                                       int(clock[0][:2]), int(clock[0][2:4]), int(clock[0][4:6]),
+                                       int(float("0."+clock[1])*1_000_000) if len(clock)>1 else 0,
+                                       tzinfo=datetime.timezone.utc)
+            timestamp = moment.timestamp()
     elif kind == "GGA":
         if len(parts) < 10 or int(parts[6] or 0) < 1:
             return None
@@ -99,6 +110,10 @@ class Route:
         accuracy = point.get("accuracy_m")
         if accuracy is not None and (not math.isfinite(accuracy) or accuracy < 0 or accuracy > 50):
             return False
+        for key in ("altitude_m", "speed_mps"):
+            value = point.get(key)
+            if value is not None and (type(value) not in (int, float) or not math.isfinite(value)):
+                raise ValueError("Invalid GPS measurement")
         item = {k: point.get(k) for k in ("lat", "lon", "altitude_m", "speed_mps", "accuracy_m", "timestamp", "source")}
         self.points.append(item)
         if self.closed_course and self.start and (accuracy is None or accuracy <= self.radius_m):
@@ -118,7 +133,9 @@ class Route:
 
     def geojson(self):
         return {"type": "FeatureCollection", "features": [{"type": "Feature",
-            "properties": {"source": "local GPS history", "closed_course": self.closed_course},
+            "properties": {"source": "local GPS history", "closed_course": self.closed_course,
+                           "timestamps": [p["timestamp"] for p in self.points],
+                           "accuracy_m": [p["accuracy_m"] for p in self.points]},
             "geometry": {"type": "LineString", "coordinates": [
                 [p["lon"], p["lat"], p["altitude_m"]] if p["altitude_m"] is not None
                 else [p["lon"], p["lat"]] for p in self.points]}}]}
@@ -131,4 +148,6 @@ class Route:
             node = ET.SubElement(segment, "trkpt", lat=str(point["lat"]), lon=str(point["lon"]))
             if point["altitude_m"] is not None:
                 ET.SubElement(node, "ele").text = str(point["altitude_m"])
+            ET.SubElement(node, "time").text = datetime.datetime.fromtimestamp(
+                point["timestamp"], datetime.timezone.utc).isoformat().replace("+00:00", "Z")
         return ET.tostring(root, encoding="unicode")
