@@ -4,6 +4,18 @@
 
 The diagram below is a proposed radio interposer. The separate diagnostic socket drawing follows [AiM section 2.1](https://www.aim-sportline.com/download/ecu/stock/honda/Honda_Civic_Type_R_FK8_2017-2021_100_eng.pdf#page=2). Do not use those cavity numbers at the radio. Leave the unused 12-pin Display Audio service cavity empty per [Honda A16040B](https://static.nhtsa.gov/odi/tsbs/2020/MC-10171735-0001.pdf).
 
+## Raspberry Pi and Kali NetHunter installation
+
+![Pi host, wireless NetHunter tablet and conditional radio branch](piggyback.png)
+
+| Location | Design | Parked acceptance check |
+| --- | --- | --- |
+| Behind the radio | Removable matched interposer at the occupied connector. Original radio circuits stay continuous. | Verify detached harness continuity and isolation. Confirm audio, dimming, camera and steering controls work with the Pi disconnected. |
+| Pi enclosure | Separate protected supply, ventilation, secured USB cables, USB OBD adapter. Optional silent CAN receiver only after fitment approval. | Start with OBD alone. Check the source label and compare supported values with a reference. Disconnect the proposed branch if factory behavior changes. |
+| Tablet mount | Removable Android tablet with NetHunter terminal, private Wi-Fi, SSH client and separately rated charging. | Verify the host key, open the forwarded dashboard and remove the tablet during a Pi-side log. Check that the local log continues. |
+
+Only the **Pi-side isolated interface** would connect to the proposed data branch. Keep the tablet off the wiring loom. Do not source either device’s charging power from the radio signal connector. This build has no validated radio-side pin assignments.
+
 ## Wiring and signal paths
 
 ![System diagram showing the factory radio pass-through, separate diagnostic connection, optional silent CAN branch and protected power supply](canbus.png)

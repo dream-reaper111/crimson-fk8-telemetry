@@ -4,6 +4,18 @@ I’m building this for my 2017 Civic Type R. I want to keep the factory radio, 
 
 ![Night Run running on simulated data](docs/night-run.png)
 
+## How I want it mounted
+
+I want the Honda radio to work even when the Pi is unplugged and the tablet is at home. The plan is a Raspberry Pi 5 tucked behind the dash with a removable Android tablet running Kali NetHunter. The tablet opens the gauges in a browser and gives me a terminal for checking the Pi while parked.
+
+![Factory radio, removable T-harness, Raspberry Pi 5 and Kali NetHunter tablet](docs/piggyback.png)
+
+**The dashed amber line is the part I still need to verify.** A matching T-harness would sit between the factory loom and the occupied radio socket. All the original connections would pass through. If Honda’s wiring diagram confirms a suitable network there, a short branch could feed an isolated, silent USB CAN receiver on the Pi. The current CAN utility only counts frames.
+
+The gauges get their data from the USB OBD-II adapter. The tablet connects to the Pi over private Wi-Fi, so it can come out without disturbing a single radio wire. The Pi and tablet have their own protected power feeds. Nothing in this setup puts video on the factory screen.
+
+[Installer notes](docs/installation.md) · [Full-size diagram](docs/piggyback.png) · [Diagram source](docs/piggyback.dot)
+
 ## Try it
 
 Open **FK8_R_Telemetry.html** in a browser. It starts in the simulator. Pick **Road**, open **Data Lab**, record a few seconds and export the JSON. **Compare** can overlay two runs on the same time axis.
@@ -20,8 +32,9 @@ The Pi stays with the car and the tablet comes out. A USB lead handles the vehic
 | High-endurance microSD, 64 GB | Raspberry Pi OS Lite 64-bit and local logs. Copy important runs off the card. |
 | Vented enclosure and active cooler | Keep the Pi secured and check temperatures under load before mounting it in the car. |
 | USB serial OBD-II adapter supported by python-OBD | Read standard PIDs from the diagnostic socket. RPM, speed and coolant temperature are the first channels I’d check. |
-| Android tablet and removable mount | A Galaxy Tab A9 or A9+ is a candidate. Check clearance around the vents, controls and airbags before choosing a size. |
+| Android tablet with Kali NetHunter and removable mount | The Galaxy Tab A9 and A9+ are browser candidates. Check the exact Android build before choosing a NetHunter edition. Check clearance around the vents, controls and airbags before choosing a size. |
 | Protected vehicle supply and shutdown controller | For a permanent Pi 5 installation, budget for a regulated 5 V / 5 A USB-C supply with compatible power negotiation and cable. Size the tablet charger separately. |
+| Matched radio T-harness, pending fitment | Verify the occupied connector, head-unit part number, market and amplifier option before ordering. Keep the accessory branch unpopulated until verified. |
 | Optional isolated USB CAN interface | Count frames on a verified silent interface. This is a separate experiment from OBD logging. |
 
 The Pi is a proposed build. The software tests run on Linux. I haven’t verified the Pi, the tablet or an in-car installation together.
@@ -78,7 +91,7 @@ Put the Pi and tablet on the same trusted network. A phone hotspot can work if i
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 youruser@fk8-pi.local
 ```
 
-Verify the Pi’s host key and keep the tunnel open. On the tablet, open [the dashboard](http://127.0.0.1:18765/). If the hostname fails, try the Pi’s private IP. The browser works on stock Android. A Kali NetHunter terminal is optional. The Python server listens only on loopback, so there’s no need to publish a port on the router.
+Verify the Pi’s host key and keep the tunnel open. On the tablet, open [the dashboard](http://127.0.0.1:18765/). If the hostname fails, try the Pi’s private IP. For this build I’d use the NetHunter terminal for SSH and the Android browser for the gauges. Stock Android with an SSH client is a fallback. [Check the exact NetHunter device and kernel](https://nethunter.kali.org/kernels.html) before installing. No tablet CAN driver is needed for this arrangement. The Python server listens only on loopback, so there’s no need to publish a port on the router.
 
 ### BLE and the Cobra RAD 480i
 
@@ -119,6 +132,9 @@ That file is a diagnostic log. Use **Data Lab → Export JSON** for browser repl
 | Later models | Start a new profile with the model year, market, connector drawing and captured reference readings. Leave unknown channels blank. |
 
 ## What I’d build next
+
+- **Radio harness fit check.** Match the radio label to Honda’s connector view, then bench-check each pass-through conductor. Leave the loom stock if there’s no suitable branch.
+- **Tablet removal test.** Disconnect the NetHunter tablet mid-log on the bench. Check that the Pi keeps recording, then reconnect and confirm the radio still works with the Pi powered down.
 
 - **Parked startup and shutdown.** Test a clean shutdown on ignition loss and check battery draw after the car goes to sleep.
 - **Offline Wi-Fi.** Give the Pi its own private access point so the tablet can reconnect without a phone. Check that a dropped connection leaves the local log intact.

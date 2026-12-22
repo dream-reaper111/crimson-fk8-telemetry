@@ -1,0 +1,28 @@
+digraph FK8 {
+graph [bgcolor="#090d18" pad=.36 nodesep=.4 ranksep=.5 fontname="DejaVu Sans Bold" fontsize=19 fontcolor="#faf7ff" labelloc=t label="2017 CIVIC TYPE R   /   FACTORY RADIO + PIGGYBACK CONCEPT\n "]
+node [shape=box style="rounded,filled" fillcolor="#151e32" color="#ff5376" fontname="DejaVu Sans" fontsize=13 fontcolor="#ffffff" penwidth=1.6 margin=".18,.13"]
+edge [arrowsize=.7 penwidth=2 fontname="DejaVu Sans" fontsize=11 fontcolor="#c3cbe2" color="#ff5376"]
+loom [label="Factory wiring loom\nOriginal occupied plug"]
+tee [label="Proposed inline T-harness\nAll OEM circuits pass through"]
+radio [label="Honda factory head unit\nEmpty 12-pin cavity stays empty"]
+{rank=same;loom;tee;radio}
+loom -> tee -> radio [dir=none penwidth=3]
+listen [label="Conditional CAN branch\nIsolated, hardware-silent receiver" color="#ffbf65"]
+tee -> listen [style=dashed color="#ffbf65" label="  Only after connector verification"]
+dlc [label="OBD-II socket\nUSB diagnostic adapter" color="#53ebf2"]
+power [label="Separate fused supply\nAutomotive DC/DC and shutdown" color="#bc9eff"]
+{rank=same;dlc;listen;power}
+loom -> dlc [style=invis weight=100]; radio -> power [style=invis weight=100]
+pi [label="Raspberry Pi 5\nDashboard server and local logger" color="#53ebf2" fillcolor="#093444" fontsize=15]
+dlc -> pi [dir=both color="#53ebf2" label="  USB  /  PID queries + replies"]
+listen -> pi [color="#ffbf65" style=dashed label="  USB  /  frame counts only"]
+power -> pi [color="#bc9eff" label="  Regulated USB-C"]
+ble [label="Cobra RAD 480i\nBLE discovery only" color="#92a2bc"]
+tablet [label="Android tablet with Kali NetHunter\nBrowser display and SSH client" color="#53ebf2"]
+charger [label="Dedicated tablet charger\nRated for the tablet" color="#bc9eff"]
+{rank=same;ble;tablet;charger}
+pi -> tablet [color="#53ebf2" label="  Private Wi-Fi + SSH tunnel" dir=both]
+pi -> ble [dir=back color="#92a2bc" label="  Advertisements"]
+power -> charger [color="#bc9eff"]
+charger -> tablet [color="#bc9eff"]
+}
