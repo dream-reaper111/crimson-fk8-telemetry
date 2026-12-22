@@ -1,0 +1,28 @@
+digraph fk8 {
+ graph[bgcolor="#090d19",fontname="DejaVu Sans Bold",fontcolor="#ffffff",fontsize=20,labelloc=t,label="2017 FK8   /   FACTORY AUDIO + AUXILIARY DISPLAY\n",pad=.36,ranksep=.49,nodesep=.32,rankdir=TB]
+ node[shape=box,style="rounded,filled",fontname="DejaVu Sans",fontcolor="#f8f9ff",fontsize=13,fillcolor="#171f32",color="#677594",penwidth=1.4,margin=".21,.15"]
+ edge[fontname="DejaVu Sans",fontsize=11,fontcolor="#cbd5ee",color="#72e1e5",penwidth=1.7,arrowsize=.7]
+ loom[label="Factory vehicle loom"]; tee[label="Optional matched T-harness\nPreserve all original circuits",color="#ff5375"]; radio[label="Honda factory head unit"]
+ {rank=same;loom;tee;radio}
+ loom -> tee -> radio [dir=none,color="#ff5375",penwidth=3]
+ loom -> dlc [style=invis,weight=150];radio -> power [style=invis,weight=150]
+ branch[label="Only if Honda documents a compatible pair\nCAN-H + CAN-L  /  short parallel branch",color="#ffbd61"]
+ tee -> branch [style=dashed,color="#ffbd61",label="  Conditional • no pin assignments"]
+ can[label="Isolated CAN receiver\nHardware silent mode • no added termination",color="#ffbd61"]
+ branch -> can [style=dashed,color="#ffbd61"]
+ counts[label="Linux can_activity.py\nFrame count and observed rate only",color="#ffbd61"]
+ can -> counts [label="  SocketCAN",color="#ffbd61"]
+ dlc[label="Diagnostic connector\nIndependent of the radio"]
+ elm[label="USB OBD-II adapter\nMode 01 queries and replies"]
+ host[label="Linux host  /  server.py\n127.0.0.1:8765"]
+ display[label="Local display or tablet browser\nTablet uses a private SSH tunnel",color="#72e1e5"]
+ dlc -> elm -> host [dir=both]
+ host -> display [label="  Dashboard"]
+ power[label="Approved fused vehicle supply\nSeparate from radio and data lines",color="#b199ff"]
+ reg[label="Protected automotive DC/DC\nShutdown and low-voltage control",color="#b199ff"]
+ loads[label="Host and display power\nRated outputs and approved returns",color="#b199ff"]
+ power -> reg -> loads [color="#b199ff"]
+ {rank=same;dlc;branch;power}
+ {rank=same;elm;can;reg}
+ {rank=same;host;counts;loads}
+}
