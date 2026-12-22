@@ -1,0 +1,11 @@
+{
+  "default": "fk8-2017-2019",
+  "profiles": [
+    {"id":"fk8-2017-2019","model":"Honda Civic Type R FK8","years":"2017-2019","market":"unverified","engine":"K20C1","status":"development","enabled":true,"tested":"software simulator only","verified_signal_definitions":[],"supported_pids":"Mode 01 negotiated by python-OBD","supported_hardware":["ELM327-compatible USB serial adapter"],"wiring_references":["AiM FK8 connection sheet section 2.1","Honda ServiceExpress exact vehicle drawing required"]},
+    {"id":"fk8-2020-2021","model":"Honda Civic Type R FK8","years":"2020-2021","market":"unverified","engine":"K20C1","status":"experimental","enabled":false,"tested":"none","verified_signal_definitions":[],"supported_pids":[],"supported_hardware":[],"wiring_references":["AiM FK8 connection sheet section 2.2"]},
+    {"id":"fl5","model":"Honda Civic Type R FL5","years":"unverified","market":"unverified","engine":"unverified","status":"experimental","enabled":false,"tested":"none","verified_signal_definitions":[],"supported_pids":[],"supported_hardware":[],"wiring_references":[]},
+    {"id":"civic-si","model":"Honda Civic Si","years":"unverified","market":"unverified","engine":"unverified","status":"experimental","enabled":false,"tested":"none","verified_signal_definitions":[],"supported_pids":[],"supported_hardware":[],"wiring_references":[]},
+    {"id":"civic-hatchback","model":"Honda Civic Hatchback","years":"unverified","market":"unverified","engine":"unverified","status":"experimental","enabled":false,"tested":"none","verified_signal_definitions":[],"supported_pids":[],"supported_hardware":[],"wiring_references":[]},
+    {"id":"integra-type-s","model":"Acura Integra Type S","years":"unverified","market":"unverified","engine":"unverified","status":"experimental","enabled":false,"tested":"none","verified_signal_definitions":[],"supported_pids":[],"supported_hardware":[],"wiring_references":[]}
+  ]
+}

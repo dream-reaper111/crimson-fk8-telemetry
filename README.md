@@ -1,5 +1,17 @@
 # Crimson FK8
 
+![Owner's red 2017 Civic Type R FK8](docs/owner-fk8.webp)
+
+## V9 development branch
+
+This branch keeps the standalone dashboard and simulator while adding a local SQLite recorder for the read-only bridge. The car photo above is extracted without alteration from the original HTML. The vehicle installation, radio harness, Cobra alert protocol, and tablet hardware are still unverified. See [the V9 implementation report](docs/V9_IMPLEMENTATION_REPORT.md) and [unimplemented features](docs/V9_UNIMPLEMENTED_FEATURES.md) before selecting hardware.
+
+Run the original dashboard with `bash launch.sh`. For a persistent local recording, start the bridge in one terminal and run `python3 datalog.py --database sessions/fk8.sqlite --rate 2` in another. Stop with Ctrl+C. Run `python3 scripts/session_tool.py sessions/fk8.sqlite` to list session IDs and `python3 scripts/session_tool.py sessions/fk8.sqlite --session ID --format csv --output /tmp/fk8.csv` to export one. These are bridge snapshots: slower PIDs may repeat across rows. The session statistics count a repeated source timestamp once.
+
+On a Raspberry Pi 5 running 64-bit Raspberry Pi OS, `bash scripts/install_raspberry_pi.sh` creates a private loopback systemd user service. It starts without an OBD adapter until one is configured. `python3 scripts/system_health.py` reports local host resources. `bash scripts/uninstall_raspberry_pi.sh` removes the service while retaining recordings. The scripts have passed syntax and software checks but have not been run on a Pi.
+
+The V9 [architecture](docs/V9_ARCHITECTURE.md), [hardware validation](docs/V9_HARDWARE_VALIDATION.md), and [test results](docs/V9_TEST_RESULTS.md) record the implementation boundary. [Browser screenshots at 1280×720](docs/v9-browser-1280.png), [800×480](docs/v9-browser-800.png), and [portrait 600×1024](docs/v9-browser-portrait.png) show the default simulator view.
+
 I’m building this for my 2017 Civic Type R. I want to keep the factory radio, see what the car is doing on a second screen, and take a log home without leaving a laptop in the passenger seat.
 
 ![Night Run running on simulated data](docs/night-run.png)

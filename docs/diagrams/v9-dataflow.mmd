@@ -1,0 +1,10 @@
+flowchart LR
+  A[2017 FK8 OBD socket] --> B[ELM327]
+  B --> C[Pi 5 read-only bridge]
+  C --> D[SQLite WAL recorder]
+  C --> E[Standalone HTML dashboard]
+  F[Tablet] -->|SSH tunnel| E
+  G[Factory loom] --> H[Proposed matched T-harness]
+  H --> I[Factory radio]
+  H -. unverified optional silent branch .-> J[Isolated CAN receiver]
+  J --> K[Passive frame counter]
