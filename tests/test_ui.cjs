@@ -33,6 +33,14 @@ const run=x=>vm.runInContext(x,s);
  run('liveLock=true;nightMode(false)');ids.nightNav.click();assert(!run("nightOn"));run('liveLock=false;setPage("home")');
 
  assert.equal(run("Object.keys(P).length"),16);
+ assert(run('validateCanReport({status:"OBSERVING",total_frames:4,frames_per_second:.8,dropped_frames:0,counts_by_id:{"123":4}}).total===4'));
+ assert.throws(()=>run('validateCanReport({status:"OBSERVING",total_frames:4,frames_per_second:.8,dropped_frames:0,counts_by_id:{"123":5}})'));
+ run('canReport=validateCanReport({status:"OBSERVING",total_frames:4,frames_per_second:.8,dropped_frames:0,counts_by_id:{"123":4}});renderCanReport()');assert.equal(ids.canReportBars.children.length,1);
+ ids.powerBtn.click();assert.equal(run("lowPower"),true);assert.equal(run("effectActive()"),false);
+ ids.powerBtn.click();assert.equal(run("lowPower"),false);
+ ids.brightness.value="70";ids.brightness.oninput();assert.equal(ids.brightnessValue.textContent,"70%");
+ ids.warnRpm.value="3000";ids.warnRpm.onchange();assert(ids.warningState.textContent.includes("RPM"));
+ ids.warnRpm.value="6800";ids.warnRpm.onchange();run('applyTheme("day");applyTheme("auto");applyTheme("cyber")');
  assert.equal(ids.fxBtn.textContent,"FX ON");
  assert.equal(run("rxProfile"),"cobra480i");assert.equal(run("rxStatus"),"DEMO");
  run('setPage("radar",true);simTime=9;receiverTick(2000);renderUI();drawScene(colors());trend(colors());second(colors())');
