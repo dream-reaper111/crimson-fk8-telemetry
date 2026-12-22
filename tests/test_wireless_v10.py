@@ -3,12 +3,27 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from wireless import AccessStore, serve
+from wireless import AccessStore, BridgeClient, serve
 from wireless import stream
-from server import Telemetry
+from server import Telemetry, make_handler
+from http.server import ThreadingHTTPServer
+import threading
 
 
 class WirelessTests(unittest.TestCase):
+    def test_bridge_client_reads_existing_loopback_bridge(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(Telemetry()))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            result = BridgeClient(server.server_port).snapshot()
+            self.assertEqual(result["source"], "OBD")
+            self.assertEqual(result["status"], "NOT_CONFIGURED")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
     def test_enrollment_expiration_and_revocation(self):
         with tempfile.TemporaryDirectory() as temp:
             access = AccessStore(Path(temp) / "access.sqlite")

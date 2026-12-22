@@ -11,7 +11,18 @@ import ssl
 import time
 from pathlib import Path
 
-from server import Telemetry
+from datalog import snapshot as bridge_snapshot
+
+
+class BridgeClient:
+    """Fixed loopback source for the separately running read-only bridge."""
+    def __init__(self, port=8765):
+        if not 1 <= port <= 65535:
+            raise ValueError("Invalid bridge port")
+        self.port = port
+
+    def snapshot(self):
+        return bridge_snapshot(self.port, "telemetry", "vehicle")
 
 
 class AccessStore:
@@ -71,7 +82,7 @@ async def stream(websocket, access, telemetry, rate=1):
         return
     try:
         while access.authorize(request["token"]) == client_id:
-            await websocket.send(json.dumps(telemetry.snapshot(), allow_nan=False))
+            await websocket.send(json.dumps(await asyncio.to_thread(telemetry.snapshot), allow_nan=False))
             await asyncio.sleep(1 / rate)
     finally:
         await websocket.close(code=1008, reason="Session expired or revoked")
@@ -103,6 +114,7 @@ def main():
     run = command.add_parser("serve")
     run.add_argument("--bind", default="127.0.0.1")
     run.add_argument("--port", type=int, default=8766)
+    run.add_argument("--bridge-port", type=int, default=8765)
     run.add_argument("--cert")
     run.add_argument("--key")
     args = parser.parse_args()
@@ -113,7 +125,7 @@ def main():
         elif args.command == "revoke":
             access.revoke(args.client_id)
         else:
-            asyncio.run(serve(access, Telemetry(), args.bind, args.port, args.cert, args.key))
+            asyncio.run(serve(access, BridgeClient(args.bridge_port), args.bind, args.port, args.cert, args.key))
     finally:
         access.close()
 
