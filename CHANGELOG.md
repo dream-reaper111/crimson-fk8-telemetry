@@ -5,6 +5,7 @@
 - Added bounded offline classic CAN replay and a validated subset of DBC decoding, with live interpretation gated by verified IDs.
 - Added local GPS parsing/route export, multi-vehicle maintenance storage, measured-only health observations and PDF session review.
 - Added opt-in authenticated WebSocket telemetry with expiring/revocable tokens and a TLS gate for non-loopback binding.
+- Connected the dashboard Links page to that stream with in-memory tokens, reconnect handling, and fail-closed gauges; verified in real Chromium against a loopback bridge.
 - Added backup, dry-run retention, optional Pi recorder service, display brightness, auto theme, low-power rendering and warning thresholds.
 - Preserved the standalone simulator, owner photo, V1/V2 browser sessions, V9 SQLite and legacy JSONL recordings.
 

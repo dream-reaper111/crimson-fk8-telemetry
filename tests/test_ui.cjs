@@ -23,7 +23,7 @@ const pages=[...html.matchAll(/data-page="([^"]+)"/g)].map(m=>{let e=new El();e.
 const profiles=[...html.matchAll(/data-profile="([^"]+)"/g)].map(m=>{let e=new El();e.dataset.profile=m[1];return e});
 const document={documentElement:new El(),getElementById:(k)=>ids[k],createElement:()=>new El(),querySelectorAll:k=>k==="[data-page]"?pages:k==="[data-profile]"?profiles:k===".metric"?[...ids.leftMetrics.children,...ids.rightMetrics.children]:[]};
 const palette={accent:"#fa4054",accent2:"#f9a648",cool:"#63c9ef",muted:"#8595a7",line:"#26313d",text:"#f0f5f9",ok:"#72e5ae",panel:"#101720"};
-const s={document,performance:{now:()=>now},requestAnimationFrame(){},devicePixelRatio:1,getComputedStyle:()=>({getPropertyValue:k=>palette[k.slice(2)]}),setTimeout:()=>0,clearTimeout(){},console,confirm:()=>true,Date,AbortSignal,fetch:async(url)=>({ok:true,json:async()=>url==="/api/receiver"?(receiverResponse||{schema:1,status:"NOT_CONFIGURED",reports:[]}):({schema:1,source:"OBD",status:"NOT_CONFIGURED",fields:{},quality:{},timestamp:Date.now()/1000})})};
+const s={document,performance:{now:()=>now},requestAnimationFrame(){},devicePixelRatio:1,getComputedStyle:()=>({getPropertyValue:k=>palette[k.slice(2)]}),setTimeout:()=>0,clearTimeout(){},console,confirm:()=>true,Date,URL,AbortSignal,fetch:async(url)=>({ok:true,json:async()=>url==="/api/receiver"?(receiverResponse||{schema:1,status:"NOT_CONFIGURED",reports:[]}):({schema:1,source:"OBD",status:"NOT_CONFIGURED",fields:{},quality:{},timestamp:Date.now()/1000})})};
 vm.createContext(s);vm.runInContext(js,s);
 const run=x=>vm.runInContext(x,s);
 (async()=>{
@@ -122,5 +122,14 @@ assert.equal(run("effectActive()"),true);
  run('setSource("OBD")');await new Promise(r=>setImmediate(r));
  assert.equal(run("status"),"NOT_CONFIGURED");assert.notEqual(run("rxMode"),"DEMO");assert.equal(run("effectActive()"),false);assert.equal(ids.fxBtn.disabled,true);assert.equal(ids.fxBtn.textContent,"FX LOCK");assert.equal(ids.speed.textContent,"—");assert.equal(ids.rpm.textContent,"—");assert.equal(ids.stripThrottle.textContent,"—");assert.equal(ids.stripBoost.textContent,"—");assert.equal(run("Object.keys(frame).length"),0);
  run('setSource("SIM")');assert.equal(ids.sourceText.textContent,"SIMULATED");assert.notEqual(ids.speed.textContent,"—");assert.equal(run("effectActive()"),true);
+ class FakeWebSocket{constructor(url){this.url=url}send(body){this.sent=body}close(code=1000){this.onclose?.({code})}}
+ s.WebSocket=FakeWebSocket;
+ assert.equal(run('validWirelessURL("ws://public.example:8766")'),false);
+ assert.equal(run('validWirelessURL("wss://pi.example:8766")'),true);
+ ids.wsURL.value="ws://127.0.0.1:8766";ids.wsToken.value="x".repeat(32);ids.wsConnect.click();
+ assert.equal(run('source'),"OBD");assert.equal(ids.wsToken.value,"");run('wsSocket.onopen()');assert(run('wsSocket.sent.includes("token")'));
+ s.wirelessResponse={schema:1,source:"OBD",status:"CONNECTED",timestamp:Date.now()/1000,fields:{speed:0,rpm:3000},quality:{speed:"MEASURED",rpm:"MEASURED"},ages:{speed:0,rpm:0}};
+ run('wsSocket.onmessage({data:JSON.stringify(wirelessResponse)})');assert.equal(run('frame.rpm'),3000);assert(ids.sourceText.textContent.includes("AUTH WS"));
+ run('wsSocket.close(1008)');assert.equal(run('frame.rpm'),undefined);assert.equal(run('status'),"AUTH_REJECTED");ids.wsDisconnect.click();assert.equal(run('source'),"SIM");
  console.log("UI logic and renderer smoke tests passed: photo + X-ray + red scan + 3D + rotation + graphical instruments, cyberpunk theme and FX toggle, receiver profile and source switches, external bench data, mismatch/stale rejection, Night Run canvas and 16 pages, demo profiles, units, V2 logging, Data Lab stats, variable rates, bookmarks, RX capture, CSV, legacy import, replay, malformed import rejection, offline OBD fail-closed, "+draws+" canvas calls.");
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -63,10 +63,10 @@ The installer defaults to loopback access, no OBD adapter and no recorder unless
 For a tablet browser, an SSH tunnel remains the supported path to the HTTP dashboard:
 
 ```bash
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 user@fk8-pi.local
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 -L 127.0.0.1:18766:127.0.0.1:8766 user@fk8-pi.local
 ```
 
-Open `http://127.0.0.1:18765/` on the tablet. Verify the Pi host key. The separate V10 [authenticated WebSocket stream](WIRELESS.md) is opt-in and defaults to loopback; the browser dashboard does not yet use it directly. [NetHunter notes](NETHUNTER.md) distinguish Rootless from device-specific kernels.
+Open `http://127.0.0.1:18765/` on the tablet. Verify the Pi host key. The V10 [authenticated WebSocket stream](WIRELESS.md) is opt-in and defaults to loopback. The dashboard's **Links** page can connect with an enrolled token; forward port 8766 as well when using SSH. [NetHunter notes](NETHUNTER.md) distinguish Rootless from device-specific kernels.
 
 ## CAN, GPS, receiver and Hondata
 
@@ -101,6 +101,7 @@ Run the development checks with:
 python3 -m unittest discover -s tests -v
 node tests/test_ui.cjs
 python3 tests/browser_v10.py  # optional: Playwright and Chromium installed
+python3 tests/browser_wireless_v10.py  # optional: real local WebSocket/browser integration
 python3 tests/endurance_v10.py
 sha256sum -c SHA256SUMS
 ```

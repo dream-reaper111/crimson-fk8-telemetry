@@ -3,7 +3,7 @@
 ## V11 priorities
 
 1. Bench-test Pi 4/5 power, storage, thermal behavior, ignition shutdown and a full six-hour wall-clock recording with the tablet disconnected.
-2. Integrate the authenticated WebSocket client into the dashboard with certificate provisioning, secure enrollment UI and reconnection indicators.
+2. Validate direct `wss://` certificate provisioning, secure enrollment on actual Pi/tablet hardware and reconnect behavior under wireless loss.
 3. Add a chart-ready persistent GPS/event schema, route import and synchronized historical playback; verify GPS timing on a closed course.
 4. Add a full DBC library for multiplexed and CAN FD definitions only after a reviewed compatibility and validation design. Obtain authorized FK8 signal evidence before enabling live decode.
 5. Verify radio part number, market and Honda connector views, then build and test a pass-through harness on the bench.

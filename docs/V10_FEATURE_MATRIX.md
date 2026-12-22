@@ -14,7 +14,7 @@ Verification refers to this Linux development host unless stated otherwise. No v
 | Explainable health observations | IMPLEMENTED AND VERIFIED | Screening rules, quality-gated baseline and deduplication tests; derived values lower confidence; no mechanical diagnosis |
 | Multi-vehicle maintenance database | PARTIAL | Persistence, reminders and receipt tests pass; standalone HTML journal remains browser-local and PDF service history is not built |
 | NMEA GPS, local gpsd reader, route, GPX and GeoJSON | PARTIAL | NMEA/replay/export tests; no receiver hardware or browser-to-backend synchronization |
-| Authenticated read-only WebSocket | PARTIAL | Authentication, revocation and non-loopback TLS gate tested; no direct browser enrollment flow or certificate provisioning |
+| Authenticated read-only WebSocket and dashboard client | PARTIAL | Real browser/loopback bridge integration, authentication and revocation tested; direct TLS and Pi/tablet hardware untested, certificate provisioning manual |
 | Raspberry Pi 4/5 installer, optional recorder service, uninstaller | IMPLEMENTED — HARDWARE UNTESTED | Shell syntax checks; no Pi or shutdown controller |
 | Cobra RAD 480i direct alerts | BLOCKED | Manufacturer-supported alert data API not established; external feed remains functional |
 | Hondata CSV and external feed | PARTIAL | Existing tests pass; no direct FlashPro telemetry interface |

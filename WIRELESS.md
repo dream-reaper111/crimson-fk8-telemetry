@@ -9,4 +9,12 @@ python3 wireless.py serve
 python3 wireless.py revoke tablet
 ```
 
-The enrollment token prints once. Keep it private. A WebSocket client sends `{"token":"..."}` as its first message within three seconds. The existing browser dashboard does not yet consume this stream directly. For normal tablet use, retain the SSH tunnel documented in the README. Do not bind the HTTP bridge to a public interface.
+Start `bash launch.sh --obd-port /dev/serial/by-id/YOUR_ADAPTER` separately. The WebSocket service reads its loopback bridge at port 8765; `--bridge-port` changes that fixed local source. The enrollment token prints once. Keep it private. The dashboard's **Links** page accepts a WebSocket URL and token, sends the token as the first message, and clears its token field. It holds the token only in memory for reconnects and clears all live gauges when the stream is stale or disconnected.
+
+For a removable tablet, forward both loopback ports over SSH:
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 -L 127.0.0.1:18766:127.0.0.1:8766 user@fk8-pi.local
+```
+
+Open `http://127.0.0.1:18765/`, then enter `ws://127.0.0.1:18766` in **Links** with the enrolled token. A direct non-loopback connection requires `wss://` and an owner-provided trusted TLS certificate. Do not bind the HTTP bridge to a public interface.
