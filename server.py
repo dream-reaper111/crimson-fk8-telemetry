@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from receiver import Receiver
 from hondata import HondataFeed
+from telemetry_channels import normalize
 
 ROOT = Path(__file__).resolve().parent
 # Standard current-data OBD-II (Mode 01) services only.
@@ -80,8 +81,10 @@ class Telemetry:
             else:
                 fields["boost"] = None
                 quality["boost"] = "UNAVAILABLE"
-            return {"schema": 1, "source": "OBD", "status": self.state,
+            snapshot = {"schema": 1, "source": "OBD", "status": self.state,
                     "timestamp": now, "fields": fields, "quality": quality, "ages": ages}
+            snapshot["channels"] = normalize(snapshot)
+            return snapshot
 
     def _set(self, state, clear=False):
         with self.lock:
