@@ -1,184 +1,137 @@
-# Crimson FK8 · Night Run
+# Crimson FK8
 
-An offline telemetry dashboard built around a red Honda Civic Type R FK8. Night Run puts speed, RPM and gear beside the car. Switch to Overview for the photo, X-ray and 3D views, or open Data Lab to record and compare sessions.
+I’m building this for my 2017 Civic Type R. I want to keep the factory radio, see what the car is doing on a second screen, and take a log home without leaving a laptop in the passenger seat.
 
-![Night Run dashboard with simulated gauges and a red FK8 against the neon skyline](docs/night-run.png)
+![Night Run running on simulated data](docs/night-run.png)
 
-## Technical dossier · 2017 Civic Type R FK8
+## Try it
 
-**Keep the factory head unit in place.** Start with the diagnostic port and an auxiliary screen. The existing bridge can request supported readings without disturbing the radio. An optional T-harness can provide a reversible branch for a separate CAN receiver **only after the exact connector and circuit have been verified**.
+Open **FK8_R_Telemetry.html** in a browser. It starts in the simulator. Pick **Road**, open **Data Lab**, record a few seconds and export the JSON. **Compare** can overlay two runs on the same time axis.
 
-| Path | What travels over it | Release status |
-|---|---|---|
-| Diagnostic connector → USB OBD-II → Linux | Standard Mode 01 requests and ECU replies. The adapter transmits queries even though the software only reads values. | Implemented in `server.py`. Actual PID support depends on the vehicle and adapter. |
-| Factory loom → inline T-harness → original radio | Factory conductors continue to the original radio. An approved branch could expose a compatible network. | Proposed. No matching harness or CAN pair has been confirmed for this car. |
-| Silent CAN receiver → SocketCAN | Counts received classical CAN data frames and reports the observed rate. | Separate Linux utility. No Honda payload decoding or connection to gauges. |
-| Host → screen | Local browser or tablet over a private tunnel. | Existing dashboard. The factory display does not receive video from the CAN branch. |
+For the local server, run `bash launch.sh` from the project folder and open [localhost](http://127.0.0.1:8765). Python 3.10 or newer is enough for the simulator.
 
-### Wiring and signal paths
+## The hardware I’d use
 
-![System diagram showing the factory radio pass-through, separate diagnostic connection, optional silent CAN branch and protected power supply](docs/canbus.png)
+The Pi stays with the car and the tablet comes out. A USB lead handles the vehicle data. Wi-Fi carries the dashboard. That leaves Bluetooth free for testing accessories.
 
-[Open the schematic](docs/canbus.png) · [Editable Graphviz source](docs/canbus.dot)
+| Part | Job |
+| --- | --- |
+| Raspberry Pi 5, 4 GB | Run the Python server and background logger. The board has dual-band 802.11ac Wi-Fi, Bluetooth 5.0 and BLE. |
+| High-endurance microSD, 64 GB | Raspberry Pi OS Lite 64-bit and local logs. Copy important runs off the card. |
+| Vented enclosure and active cooler | Keep the Pi secured and check temperatures under load before mounting it in the car. |
+| USB serial OBD-II adapter supported by python-OBD | Read standard PIDs from the diagnostic socket. RPM, speed and coolant temperature are the first channels I’d check. |
+| Android tablet and removable mount | A Galaxy Tab A9 or A9+ is a candidate. Check clearance around the vents, controls and airbags before choosing a size. |
+| Protected vehicle supply and shutdown controller | For a permanent Pi 5 installation, budget for a regulated 5 V / 5 A USB-C supply with compatible power negotiation and cable. Size the tablet charger separately. |
+| Optional isolated USB CAN interface | Count frames on a verified silent interface. This is a separate experiment from OBD logging. |
 
-The diagram shows functional connections. The following detail shows how the piggyback would sit physically. Each row represents a conductor and the dots indicate parallel takeoffs. H and L are signal names only. No terminal numbers, wire colors or connector orientation are implied.
+The Pi is a proposed build. The software tests run on Linux. I haven’t verified the Pi, the tablet or an in-car installation together.
+
+## Where the wires go
+
+For the 2017 car I’d start under the steering column and leave the radio plugged in. [AiM’s FK8 connection sheet, section 2.1](https://www.aim-sportline.com/download/ecu/stock/honda/Honda_Civic_Type_R_FK8_2017-2021_100_eng.pdf#page=2) shows the diagnostic connector for the 2017–2019 Type R. Here’s my redraw of the socket face.
+
+![Looking into the FK8 vehicle socket with the wide edge up. Pin 6 is CAN high and pin 14 is CAN low.](docs/fk8-dlc.png)
+
+| Vehicle socket | Signal | Connection |
+| --- | --- | --- |
+| 6 | CAN-H | High side of the pair inside the keyed adapter |
+| 14 | CAN-L | Low side of the same pair |
+
+Use a complete plug-in adapter. The Pi connects to the USB end. **Never connect these lines or vehicle battery voltage directly to Pi GPIO.** The numbers above apply only to the diagnostic socket. AiM’s cable colors belong to its own cable.
 
 ```text
- Vehicle loom       J1   Removable T-harness   J2        Factory radio
- Other circuits     o===========================o        Original circuits
- Verified CAN-H     o=========+=================o        CAN-H
-                              |   Verified twisted branch
- Verified CAN-L     o=========|===+=============o        CAN-L
-                              |   |
-                              H   L
-                         [isolated receiver] ---- USB ---- Linux monitor
-                          hardware silent
-                          termination OFF
+2017 FK8 diagnostic socket ── USB OBD-II adapter ── Pi 5
+                                                    ├── local log files
+                                                    ├── Wi-Fi + SSH ── tablet browser
+                                                    └── BLE scan ── advertised names and services
 
- Approved supply ---- source fuse ---- protected converter ---- host / tablet
- Approved return --------------------- converter return
+Factory wiring loom ────────────────────────────── Honda radio
+Separate fused supply ── protected converter ───── Pi USB-C
 ```
 
-### How the head-unit piggyback works
+### Behind the factory radio
 
-1. **Identify the equipment first.** The year and factory radio are known. Confirm sales market, head-unit label and part number, navigation and amplifier options, connector keys and actual cavity population. Keep the VIN out of the repository. Use the matching Honda electrical troubleshooting manual and connector views. Verify whether each view shows the terminal face or wire side.
-2. **Check the network.** Confirm whether this connector has a suitable CAN pair at all. Record its network name, physical layer, bit rate and permitted branch topology. A radio-side network can be separated from powertrain traffic by a gateway. A speaker breakout can omit data conductors. If the pair or permissible branch is undocumented, **leave the radio connection stock** and use OBD.
-3. **Fit the pass-through on the bench.** J1 mates with the original vehicle plug. J2 mates with the head unit. Match each factory circuit to its intended destination, including any shields, grounds, option circuits and unused cavities. Check continuity and isolation on the detached harness against the approved drawing. Keep separate coax, USB and other factory connectors in their original paths. No vehicle wires need to be cut.
-4. **Add only the documented parallel branch.** Preserve the factory pair twist and polarity, keep the branch within the network designer's length budget, and leave the original bus termination intact. Do not insert a new terminator at the branch. Verify any isolated bus-side reference or shield connections from the specific interface manual. Do not use CAN-L as ground. Do not connect a generic high-speed transceiver to an unidentified network.
-5. **Keep the radio independent.** The host never sits in series with the radio. With the auxiliary equipment unplugged or unpowered, factory continuity must remain intact. The branch supplies no tablet power, touchscreen input, video or CarPlay integration. Reverting to stock means removing the interposer and remating the original plug.
-6. **Commission while parked.** Have a qualified installer follow the matching Honda power-down, SRS and trim procedures. Keep wiring away from restraint paths, pedals, moving controls and sharp edges. Do not probe restraint circuits or perform resistance tests on powered wiring.
+**Leave the empty 12-pin service cavity alone.** Honda [ServiceNews A16040B, version 3](https://static.nhtsa.gov/odi/tsbs/2020/MC-10171735-0001.pdf) covers 2016–2020 Civics with Display Audio. A plug that fits there can damage the gauge module’s dimming circuit.
 
-### Hardware list
+A future T-harness would go **between the existing occupied plug and its matching radio socket**. Factory circuits pass straight through. The accessory branch stays unpopulated until the market, radio part number, amplifier option and Honda connector drawing agree. I haven’t confirmed a suitable CAN pair at this radio. The diagnostic socket pin numbers are no help behind the dash.
 
-This is a specification for selecting parts. Quantities assume one host and one auxiliary display. Items marked optional are alternatives or additions.
+[Harness concept and power diagram](docs/canbus.png) · [Electrical checks, tablet options and installer notes](docs/installation.md) · [Honda service information for US cars](https://techinfo.honda.com/rjanisis/logon.aspx)
 
-| Qty | Component | Selection and acceptance criteria |
-|---:|---|---|
-| 1 | Linux host | Existing Pop!_OS laptop for bench work, or secured Linux mini PC with suitable USB ports, cooling and orderly shutdown. |
-| 1 | Diagnostic interface | USB serial ELM327-compatible adapter supported by python-OBD. Verify Mode 01 support and the actual serial device path. |
-| 1 | Display | Local HDMI/USB touchscreen **or** Android tablet. Verify mount, glare, charging, visibility and clearance of the OEM display, vents, controls and airbags. |
-| 1 set | Power system for permanent installation | Approved accessory source, source-side fuse and holder, vehicle-rated wire, protected automotive DC/DC supply, and shutdown or low-voltage management. Use a rated USB-C PD output if required by the tablet. |
-| 1 set | Mechanical protection | Locking connectors, correct terminals and crimp tooling, strain relief, abrasion sleeve, insulated enclosure and secured cable routing. |
-| 1 optional | T-harness | Matched mating connectors, populated one-to-one pass-through and vendor pin schedule for the exact radio, market and amplifier configuration. |
-| 1 optional | CAN receiver | Galvanically isolated USB CAN interface with verified hardware silent operation, compatible physical layer, Linux SocketCAN support and switchable or absent termination. Verify it remains silent during boot, disconnect and power loss. |
-| 1 optional | CAN branch | Vehicle-compatible twisted pair and matching crimp terminals. Length, reference and shielding follow the engineering drawing. |
-| 1 optional | Private tablet link | Local trusted network and SSH client with port forwarding. A separate network is unnecessary for a directly attached display. |
-| 1 set | Commissioning tools | Matching Honda electrical manual, detached-harness breakout board, multimeter, suitable isolated differential measurement equipment and diagnostic reader. |
+## Raspberry Pi setup
 
-**Power sizing.** Add the maximum simultaneous host, screen, adapter and accessory loads. Estimate input current as total output watts divided by minimum design input volts and converter efficiency. Include inrush, crank behavior, temperature derating, reverse polarity, jump-start and load-dump protection. The installer must select protection from the wire ampacity, source limits and converter specification. No generic fuse value is assigned. Do not draw tablet or computer power from radio signal pins. Check shutdown and key-off current after factory modules enter sleep.
-
-### Auxiliary tablet options · Android and Kali NetHunter
-
-Retain the factory stereo and mount the tablet independently. A current Android browser is sufficient for the dashboard. NetHunter is optional for a local terminal. Keep the USB adapters and telemetry process on the Linux host to avoid depending on Android USB permissions, CAN drivers or simultaneous host-mode charging.
-
-| Candidate | Intended role | Compatibility boundary |
-|---|---|---|
-| Samsung Galaxy Tab A9, 8.7 inches | Compact browser display where space is tight | Measure the actual enclosure and mount first. NetHunter Rootless is a possible separate terminal environment, untested here. No full NetHunter kernel claim. |
-| Samsung Galaxy Tab A9+, 11 inches | Larger parked Data Lab and session comparison view | Check clearance, OS support and charging under load. Browser-first configuration. |
-| Galaxy Tab S4 Wi-Fi `gts4lwifi` or LTE `gts4llte` | Existing hardware for isolated bench evaluation | Kali lists legacy Oreo / Android 8.1 kernels for these exact variants. Treat them as legacy lab options. A listing does not establish USB CAN support or current security updates. |
-
-**Tablet connection.** The server listens on the host loopback address. On the Linux host, start `bash launch.sh` and confirm the dashboard loads locally. If the host already has an SSH server configured on a trusted private network, run the following from a compatible tablet terminal with OpenSSH. Replace the example account and hostname, verify the host key, and leave the tunnel open.
+Start on the bench with a suitable Pi supply. In [Raspberry Pi Imager](https://www.raspberrypi.com/documentation/computers/remote-access.html), set a username, a hostname such as `fk8-pi`, Wi-Fi credentials and an SSH public key. Copy this folder to the Pi. From inside the folder, run:
 
 ```bash
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 user@fk8-host.local
-```
-
-Open [the forwarded dashboard](http://127.0.0.1:18765/) in the tablet browser. An SSH client with local port forwarding can use the same addresses. Confirm the session shows **SIMULATED** first, then verify the OBD source while parked. Closing the SSH session stops forwarding. Do not expose the unauthenticated bridge to the public internet. The stock radio remains the audio and camera interface. Direct factory-screen projection and steering-wheel integration have not been implemented.
-
-### CAN activity check · Linux only
-
-Use a dedicated, verified silent receiver independently of the OBD adapter. Set up the device on an isolated bench using its manufacturer's instructions. Select silent operation **before** attaching it to a live network. The utility cannot enforce electrical silence or prevent another program from transmitting. It never changes link settings, selects a bitrate or opens a dashboard port.
-
-```bash
-ip -details link show dev can0
-python3 can_activity.py --interface can0 --seconds 10
-```
-
-Requires Python 3.10+, Linux SocketCAN and iproute2. Substitute the actual interface. The tool accepts an active virtual CAN interface for bench testing or an UP classical CAN interface reporting only `LISTEN-ONLY` and `ERROR-ACTIVE`. It checks the interface before and after observation and refuses unknown output formats. The report includes the interface, mode, elapsed time, frame count and observed frames per second. Remote requests and error frames are excluded. No arbitration IDs or payloads are written to disk. A zero count cannot establish the cause of missing data. A nonzero count cannot establish which signals are present.
-
-**Gauge data policy.** Continue to use supported OBD PIDs for the dashboard. For future raw CAN integration, document the authorized signal definition, network, identifier format, length, endianness, signedness, scaling, offset, units, validity flags and expiry. Compare against an independent reference across operating conditions before displaying a decoded signal. Keep unverified or stale values unavailable.
-
-### Fitment record and handover
-
-| Required evidence | Current status |
-|---|---|
-| Vehicle and radio | 2017 Civic Type R FK8, factory head unit, owner confirmed |
-| Market, audio options, head-unit part number | Pending vehicle inspection |
-| Honda drawing number, revision, connector IDs and face orientation | Pending matching service data |
-| CAN-H / CAN-L cavities, network type, speed, permitted branch | Unverified. Do not populate branch terminals yet. |
-| Harness supplier, part number, pass-through and isolation test | Pending bench inspection |
-| DC/DC rating, fuse, wire size, sleep current and return location | Pending measured electrical design |
-| Direct CAN decode and OEM display output | Outside this release |
-
-Before installation, record baseline audio, camera, steering-wheel controls, warning lamps and stored DTCs. Repeat with the pass-through alone, then with the auxiliary system powered, then with its power removed. Verify startup, shutdown, network sleep, absence of new faults and normal factory behavior at each stage. If any baseline changes, stop, restore the original connectors using Honda procedures and investigate before further use.
-
-### Engineering references
-
-- [Honda ServiceExpress](https://techinfo.honda.com/rjanisis/logon.aspx) and [independent repair guide](https://techinfo.honda.com/rjanisis/pubs/Web/SvcExp_QS.pdf) — US service information. Select equivalent market-specific service data for other vehicles.
-- [Texas Instruments isolated CAN design notes](https://www.ti.com/lit/an/slla486c/slla486c.pdf) — bus branches, isolation and termination. [Automotive battery input protection](https://www.ti.com/tool/TIDA-01167) covers supply transients.
-- [Linux SocketCAN](https://docs.kernel.org/networking/can.html) and [PEAK listen-only behavior](https://www.peak-system.com/documentation/API/PCAN-Basic.Net/html/3e5e1a2d-b990-4cc6-9908-001585cd3871.htm) — driver and controller behavior. Verify the specific interface independently.
-- [Kali NetHunter editions](https://www.kali.org/docs/nethunter/), [Rootless](https://www.kali.org/docs/nethunter/nethunter-rootless/), [device kernel matrix](https://nethunter.kali.org/kernels.html) and [Samsung tablet dimensions and specifications](https://news.samsung.com/global/samsung-galaxy-tab-a9-and-galaxy-tab-a9-entertainment-and-productivity-engineered-for-everyone).
-
-## Start the dashboard
-
-Open **FK8_R_Telemetry.html** directly for the simulator. For the local bridge, run the following from the project directory with Python 3.10 or newer.
-
-```bash
+sudo apt update
+sudo apt install python3-venv bluez
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-obd.txt -r requirements-ble.txt
 bash launch.sh
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765). Stop the server with Ctrl+C. The simulator needs no hardware or Python packages.
+### Wi-Fi display
 
-## Update an existing V8 checkout
-
-If you already published the original V8 ZIP, use the accompanying patch from a clean checkout. Check the origin and branch before publishing. The patch updates only the README, diagram, CAN utility, tests and release manifest.
+Put the Pi and tablet on the same trusted network. A phone hotspot can work if it allows clients to reach one another. In a tablet SSH client, forward local port `18765` to `127.0.0.1:8765` on the Pi. With OpenSSH, replace `youruser` with the username you chose:
 
 ```bash
-git status --short
-git remote -v
-git apply --check ~/Downloads/FK8_CANbus.patch &&
-git apply --index ~/Downloads/FK8_CANbus.patch &&
-sha256sum --check --quiet SHA256SUMS &&
-python3 -m unittest discover -s tests -v &&
-git diff --cached --stat
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 youruser@fk8-pi.local
 ```
 
-Review the staged changes. If they match the intended update, run `git commit -m "Document 2017 FK8 harness and add passive CAN activity check" && git push`. If the patch check fails, preserve local edits and compare against the full ZIP.
+Verify the Pi’s host key and keep the tunnel open. On the tablet, open [the dashboard](http://127.0.0.1:18765/). If the hostname fails, try the Pi’s private IP. The browser works on stock Android. A Kali NetHunter terminal is optional. The Python server listens only on loopback, so there’s no need to publish a port on the router.
 
-## Publish a new repository on Pop!_OS
+### BLE and the Cobra RAD 480i
 
-The release ZIP includes the owner's vehicle photo in both the HTML and preview. The publisher creates a **private** repository under the active GitHub.com account. It tests the project, commits only listed release files, pushes main and checks the remote commit ID. If GitHub CLI needs authentication, follow its browser sign-in instructions. Use the intended GitHub account.
+From a second terminal on the Pi, in the same project folder:
 
 ```bash
-cd ~/Downloads
-mkdir -p fk8-can-release && cd fk8-can-release
-unzip -n ../Crimson_FK8_CANbus.zip
-cd crimson-fk8-telemetry
-bash publish.sh
+source .venv/bin/activate
+python ble_probe.py --match Cobra --match RAD480 --seconds 10
 ```
 
-Install missing prerequisites with `sudo apt install git gh unzip python3 coreutils`. Node.js is optional for the UI smoke test. For a name collision, use `bash publish.sh crimson-fk8-v8` from the extracted directory. If a push fails after repository creation, rerun with the same name to resume. The publisher is for the original ZIP, not subsequent edits or GitHub clones.
+The scan prints matching advertised names and service UUIDs. A match tells you the Pi can see an advertisement. It doesn’t pair the detector or read alerts. An empty result can simply mean the advertised name didn’t match. The radar page still needs a separate adapter for live events. [Cobra’s supported app is Drive Smarter](https://www.cobra.com/pages/drive-smarter-app).
 
-## Record a session
+### Logging from the car
 
-1. Select **Idle**, **Road** or **Track** in the simulator.
-2. Open **Data Lab**, choose 1, 2 or 5 snapshots per second, then start recording.
-3. Stop the recording and export JSON for replay or CSV for analysis. The limit is 30 minutes or 9,000 snapshots. Sensor updates may be slower.
-4. Open **Compare** to overlay two exported sessions by elapsed time.
+With the car parked, stop the simulator server with Ctrl+C. Find the USB adapter with `ls -l /dev/serial/by-id/`. Substitute its actual serial path below. The adapter sends diagnostic queries, so this connection is active even when all you do is read values.
 
-## Hardware and privacy
+```bash
+source .venv/bin/activate
+bash launch.sh --obd-port /dev/ttyUSB0
+```
 
-Configure while parked and keep factory instruments available. The initial readings are simulated. The optional OBD-II bridge polls supported standard signals. The separate parked diagnostic reader requests stored codes without clearing them. The thermal view is illustrative. GPS lap timing is approximate and intended for closed courses.
+Switch the dashboard to **OBD**. Unsupported channels stay blank. For a local log that can keep running if the tablet drops off Wi-Fi, start this in another Pi terminal:
 
-Cobra RAD 480i and Hondata live data require external adapters. Direct proprietary Bluetooth and FlashPro drivers are unavailable. Hondata CSV import and simulated receiver feeds are included. See the [hardware, logging and testing guide](docs/guide.md) for configuration.
+```bash
+python3 datalog.py --output "fk8-$(date +%Y%m%d-%H%M%S).jsonl" --seconds 1800 --rate 1
+```
 
-Keep exported logs, location data and service records private. The release excludes generated logs and credentials. Inspect staged files before any future push. Embedded font licenses are in [licenses](licenses/).
+That file is a diagnostic log. Use **Data Lab → Export JSON** for browser replay. [The full guide](docs/guide.md) covers the recorder, Hondata CSV import, receiver feeds and parked trouble-code scans.
 
-## Tests
+## Other model years
+
+| Car | What needs checking |
+| --- | --- |
+| 2017 FK8 | Project car. The diagram above covers its diagnostic connector. Bench and vehicle checks are still separate. |
+| 2018–2019 FK8 | AiM groups these years with 2017 for its OBD connection. Check the actual PID list and radio before reusing a configuration. |
+| 2020–2021 FK8 | AiM lists a different connection for its powertrain data stream in section 2.2. Test standard OBD support independently. |
+| FL5 Civic Type R | Separate development target. [Hondata documents a different setup for its own equipment](https://www.hondata.com/help/flashpro/can_bridge.htm). No FL5 wiring or signal profile has been validated here. |
+| Later models | Start a new profile with the model year, market, connector drawing and captured reference readings. Leave unknown channels blank. |
+
+## What I’d build next
+
+- **Parked startup and shutdown.** Test a clean shutdown on ignition loss and check battery draw after the car goes to sleep.
+- **Offline Wi-Fi.** Give the Pi its own private access point so the tablet can reconnect without a phone. Check that a dropped connection leaves the local log intact.
+- **BLE accessories.** Start with a documented sensor. Record units, timestamps and disconnects before putting a value on the dash. The Cobra still needs a verified alert interface.
+- **Vehicle profiles.** Compare a saved FK8 run with independent readings before adding later models. Publish a separate wiring reference for each verified fitment.
+
+## Development
 
 ```bash
 python3 -m unittest discover -s tests -v
 node tests/test_ui.cjs
 ```
 
-The JavaScript suite uses a simulated DOM and canvas. Physical devices and browser compatibility require separate checks.
+The UI test uses a mock browser. The [Pi 5 specifications](https://www.raspberrypi.com/products/raspberry-pi-5/) cover wireless and power requirements. The [installation notes](docs/installation.md) include the silent CAN check and electrical references.
+
+The dashboard and preview contain my car photo. Keep personal logs and credentials out of Git. Font licenses are in [licenses](licenses/).
