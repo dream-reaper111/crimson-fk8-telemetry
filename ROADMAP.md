@@ -14,3 +14,10 @@
 4. Extend the persistent database to maintenance, GPS, receiver events, and chart-ready analysis with measured data.
 
 Feature status is tracked in [V9_UNIMPLEMENTED_FEATURES.md](docs/V9_UNIMPLEMENTED_FEATURES.md).
+# V11 follow-up priorities
+
+1. Verify the exact owner FK8 radio part number, market and amplifier against authorized Honda electrical drawings before any T-harness build.
+2. Bench a protected Pi 4/5 power controller, passive isolated CAN adapter, USB OBD and GPS receiver; retain readiness JSON and oscilloscope results.
+3. Join SQLite maintenance, GPS, receiver and session data in one authenticated owner workflow, with route playback and a consolidated PDF.
+4. Obtain documented Cobra alert access, if the manufacturer offers it; otherwise keep the external feed boundary.
+5. Complete six-hour and vehicle-hardware endurance evidence before production installation.

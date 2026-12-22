@@ -18,3 +18,6 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18765:127.0.0.1:8765 -L 127.0.0.
 ```
 
 Open `http://127.0.0.1:18765/`, then enter `ws://127.0.0.1:18766` in **Links** with the enrolled token. A direct non-loopback connection requires `wss://` and an owner-provided trusted TLS certificate. Do not bind the HTTP bridge to a public interface.
+# V11 authenticated HTTPS
+
+`secure_dashboard.py` serves only the standalone dashboard file. It requires an enrolled `wireless.py` token via HTTP Basic password, checks expiration and revocation on every request, and refuses a non-loopback bind without TLS. `scripts/provision_tls.py` can create a 30-day self-signed certificate for a chosen private address; the owner must trust that certificate on the tablet. Use WSS with the same certificate and an enrolled token for telemetry. The services remain loopback by default. No private access point or BLE pairing is configured automatically. See [V11_INSTALLATION.md](V11_INSTALLATION.md) for commands.

@@ -9,6 +9,7 @@ from intelligence_store import IntelligenceStore, observations
 from maintenance_store import MaintenanceStore
 from session_store import SessionStore
 from server import Telemetry
+from gps_track import parse_nmea
 from receiver_store import ReceiverStore
 from scripts.hardware_readiness import run as readiness
 from types import SimpleNamespace
@@ -59,6 +60,8 @@ BO_ 2147483947 ExtendedFD: 12 Vector__XXX
             load_dbc('BO_ 291 X: 1 N\n SG_ A m1 : 0|8@1+ (1,0) [0|255] "" N')
 
     def test_gps_persistence_and_atomic_import(self):
+        observed = parse_nmea("$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A")
+        self.assertEqual(observed["timestamp"], 764426119.0)
         with tempfile.TemporaryDirectory() as temp:
             store = GPSStore(Path(temp)/"gps.sqlite")
             identifier = store.start("fk8", closed_course=True)
@@ -70,6 +73,7 @@ BO_ 2147483947 ExtendedFD: 12 Vector__XXX
             geojson = json.dumps(store.route(identifier).geojson())
             imported = store.import_geojson("fk8", geojson)
             self.assertEqual(store.route(imported).summary()["points"], 3)
+            self.assertEqual(store.route(imported).points[0]["timestamp"],100)
             before = len(store.list_routes("fk8"))
             bad = json.loads(geojson)
             bad["features"][0]["geometry"]["coordinates"][1] = [999, 0]

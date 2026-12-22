@@ -1,0 +1,12 @@
+flowchart LR
+  O[Read-only OBD] --> N[Normalized snapshot + quality]
+  C[Passive CAN / offline log] --> D[DBC bench decode + provenance]
+  G[NMEA or gpsd] --> GS[(Private GPS SQLite)]
+  R[Authorized external receiver feed] --> RS[(Receiver SQLite)]
+  N --> SS[(Session SQLite)]
+  SS --> I[Per-vehicle baseline training]
+  I --> W[Explainable screening prompts]
+  SS --> P[Session PDF]
+  N --> UI[Offline-capable dashboard]
+  D --> UI
+  UI --> TW[Conceptual WebGL twin / 2D fallback]

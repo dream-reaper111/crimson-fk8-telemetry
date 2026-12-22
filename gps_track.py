@@ -83,10 +83,18 @@ def gpsd_snapshot(host="127.0.0.1", port=2947, timeout=2):
             if report.get("class") == "TPV":
                 if report.get("mode", 0) < 2:
                     return None
+                gps_time = report.get("time")
+                if gps_time:
+                    try:
+                        observed_at = datetime.datetime.fromisoformat(gps_time.replace("Z", "+00:00")).timestamp()
+                    except (TypeError, ValueError):
+                        observed_at = time.time()
+                else:
+                    observed_at = time.time()
                 return {"lat": report.get("lat"), "lon": report.get("lon"),
                         "altitude_m": report.get("altHAE", report.get("alt")),
                         "speed_mps": report.get("speed"), "accuracy_m": report.get("eph"),
-                        "timestamp": time.time(), "source": "GPSD_MEASURED"}
+                        "timestamp": observed_at, "source": "GPSD_MEASURED"}
     return None
 
 

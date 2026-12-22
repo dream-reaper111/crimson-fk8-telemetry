@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph OEM[Factory FK8 circuits — must remain continuous]
+    L[Factory loom] --> H[Reversible inline T-harness concept]
+    H --> R[Exact factory Display Audio unit]
+    R --> A[Factory amplifier / speakers]
+    R --> C[Camera, climate, steering controls]
+  end
+  H -. optional isolated high impedance branch; exact connector unverified .-> I[Passive receiver only]
+  D[OBD diagnostic connector] --> O[Read-only ELM327 adapter]
+  I --> P[Raspberry Pi 4 or 5]
+  O --> P
+  B[Protected, fused auxiliary supply] --> S[Automotive power controller]
+  S --> P
+  P --> X[(Local SQLite)]
+  P -->|Private HTTPS / WSS or SSH tunnel| T[Removable Android / NetHunter tablet]
+  U[Honda empty 12-pin service cavity] -. leave disconnected .- U

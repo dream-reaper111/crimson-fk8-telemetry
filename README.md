@@ -4,9 +4,11 @@ This is my auxiliary telemetry display for a red 2017 Civic Type R FK8. I want t
 
 ![Owner's red FK8](docs/owner-fk8.webp)
 
-![V10 Night Run at 1280×720 using simulated data](docs/v10-1280.png)
+![V11 conceptual WebGL twin at 1280×720 using simulated data](docs/screenshots/v11-twin-1280x720.png)
 
-V10 keeps the V9 offline simulator and adds practical pieces for recording and analysis: passive CAN log replay, a limited DBC decoder for bench work, GPS route export, local maintenance records, explainable observation prompts, PDF session reports, and an optional authenticated telemetry stream. The display still starts in **SIMULATED** mode. No live-car, Pi, tablet, radio harness, Cobra, or FlashPro hardware integration was verified for this branch.
+![V11 portrait tablet rendering](docs/screenshots/v11-twin-600x1024.png)
+
+V11 keeps the V9/V10 offline simulator and adds a conceptual WebGL twin, persistent GPS routes, per-vehicle measured baselines, advanced offline DBC decoding, receiver event history, a browser-journal migration path, and an optional authenticated HTTPS dashboard. The display still starts in **SIMULATED** mode. The actual owner photograph is intact. No live-car, Pi, tablet, radio harness, Cobra, or FlashPro hardware integration was verified for this branch.
 
 ## Run it on a Linux bench
 
@@ -14,7 +16,7 @@ V10 keeps the V9 offline simulator and adds practical pieces for recording and a
 bash launch.sh
 ```
 
-Open `http://127.0.0.1:8765/`. Open `FK8_R_Telemetry.html` directly when you want the simulator without a server. Night Run, the owner photo, 3D schematic, X-ray view and the existing data lab work offline. The display has brightness, automatic day/night palette, low-power rendering and visual warning thresholds. Factory instruments and warnings remain authoritative.
+Open `http://127.0.0.1:8765/`. Open `FK8_R_Telemetry.html` directly when you want the simulator without a server. Night Run, the owner photo, the 2D schematic, X-ray view, WebGL twin and the existing data lab work offline. The twin is hand-drawn conceptual geometry with rotation, zoom, exploded and transparent views, component layers and a 2D fallback. It is not an OEM scan or a reliable sensor-location drawing. The display has brightness, automatic day/night palette, low-power rendering and visual warning thresholds. Factory instruments and warnings remain authoritative.
 
 For standard read-only OBD diagnostics, install `requirements-obd.txt`, connect a compatible USB serial adapter, and restart the bridge while parked:
 
@@ -70,11 +72,11 @@ Open `http://127.0.0.1:18765/` on the tablet. Verify the Pi host key. The V10 [a
 
 ## CAN, GPS, receiver and Hondata
 
-The passive CAN tools are for an already verified silent interface or a virtual bench interface. They never transmit or configure a bus. Offline replay accepts timestamped classic candump text. A user-supplied DBC can decode supported simple signals for bench review; live vehicle decoding requires independently verified definitions. See [CANBUS.md](CANBUS.md).
+The passive CAN tools are for an already verified silent interface or a virtual bench interface. They never transmit or configure a bus. The V10 classic decoder remains available; `can_dbc.py` adds offline multiplexed, signed, extended-ID and CAN FD DBC decoding with a definition hash. A user-supplied DBC is bench evidence only; live vehicle decoding still requires independently verified definitions. See [CANBUS.md](CANBUS.md).
 
-The [GPS module](GPS.md) parses NMEA or local gpsd fixes, records a route in memory, and exports GPX or GeoJSON. Lap timing requires an explicit closed-course session and a start point. It has software tests, not GPS hardware validation.
+The [GPS module](GPS.md) parses NMEA or local gpsd fixes, stores private routes in SQLite, and imports or exports GPX and GeoJSON. Lap timing requires an explicit closed-course session and a start point. It has software tests, not GPS hardware validation.
 
-The Cobra RAD 480i remains the owner's receiver. The external feed adapter and dashboard demo are separate. Cobra's supported app connection does not establish a documented direct alert API for this project. [RECEIVERS.md](RECEIVERS.md) records the boundary. Existing Hondata CSV import and normalized external feed remain; direct FlashPro streaming and tuning commands are absent.
+The Cobra RAD 480i remains the owner's receiver. The external feed adapter, SQLite event history and dashboard demo are separate. Cobra's supported app connection does not establish a documented direct alert API for this project. [RECEIVERS.md](RECEIVERS.md) records the boundary. Existing Hondata CSV import and normalized external feed remain; direct FlashPro streaming and tuning commands are absent.
 
 ## Behind the factory radio
 
@@ -91,6 +93,12 @@ flowchart LR
   H -. optional, unverified silent branch .-> C[Isolated CAN receiver]
 ```
 
+## V11 bench tools and status
+
+The [V11 installation guide](V11_INSTALLATION.md) gives exact commands for HTTPS/WSS, offline CAN FD replay, GPS recording, service-journal migration, receiver event recording and the hardware readiness application. The HTTPS server defaults to loopback, shares expiring owner tokens with the WSS service and refuses non-loopback access without TLS. The browser profile selector previews all six vehicle profiles; experimental selections do not change the OBD or CAN adapter.
+
+The [V11 requirements matrix](V11_REQUIREMENTS_MATRIX.md) and [feature ledger](V11_FEATURE_MATRIX.md) separate completed software from partial and blocked work. The [wiring dossier](V11_WIRING_DOSSIER.md) keeps radio terminals unassigned. The [hardware readiness result](V11_HARDWARE_READINESS.md) is from this Pop!_OS development host. The [engineering report](V11_ENGINEERING_REPORT.md) and [test results](V11_TEST_RESULTS.md) carry the release evidence.
+
 ## What is verified
 
 The [V10 feature matrix](docs/V10_FEATURE_MATRIX.md) separates implemented software from simulation, partial integrations and hardware blockers. [Test results](docs/V10_TEST_RESULTS.md) include the baseline, new tests, screenshots and accelerated recording run. The [architecture](ARCHITECTURE.md), [security](SECURITY.md), [troubleshooting](TROUBLESHOOTING.md), [compatibility](COMPATIBILITY.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md) cover the rest.
@@ -102,6 +110,7 @@ python3 -m unittest discover -s tests -v
 node tests/test_ui.cjs
 python3 tests/browser_v10.py  # optional: Playwright and Chromium installed
 python3 tests/browser_wireless_v10.py  # optional: real local WebSocket/browser integration
+python3 tests/browser_v11.py  # optional: real WebGL and profile selector
 python3 tests/endurance_v10.py
 sha256sum -c SHA256SUMS
 ```

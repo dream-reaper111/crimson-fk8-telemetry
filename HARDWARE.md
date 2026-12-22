@@ -1,11 +1,11 @@
 # Hardware selection record
 
-Research checked 2026-12-21. No part in this table has been validated in the owner's FK8. USD figures for Pi boards are published list prices; other amounts are **unquoted planning allowances**, not current vendor prices. Recheck stock, exact model, electrical ratings and local currency before purchase.
+Research checked 2026-12-22. No part in this table has been validated in the owner's FK8. All USD amounts below are **unquoted planning allowances**, not current vendor prices. Recheck stock, current list price, exact model, electrical ratings and local currency before purchase. The V11 readiness utility can test device recognition but cannot establish automotive electrical suitability.
 
 | Item | Selection and validation requirement | Planning cost | Source |
 | --- | --- | ---: | --- |
-| Raspberry Pi 5, 4 GB | Primary host; 5 V / 5 A USB-C supply, cooling and 64-bit OS | $110 list | [Pi 5 product brief](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008348-DS-10-raspberry-pi-5-product-brief.pdf) |
-| Raspberry Pi 4 Model B, 4 GB | Alternative host; 5 V / 3 A input and lower thermal/performance budget | $100 list | [Pi 4 product brief](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-7-raspberry-pi-4-product-brief.pdf) |
+| Raspberry Pi 5, 4 GB | Primary host; 5 V / 5 A USB-C supply, cooling and 64-bit OS | quote required | [Pi 5 product brief](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008348-DS-10-raspberry-pi-5-product-brief.pdf) |
+| Raspberry Pi 4 Model B, 4 GB | Alternative host; 5 V / 3 A input and lower thermal/performance budget | quote required | [Pi 4 product brief](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-7-raspberry-pi-4-product-brief.pdf) |
 | Automotive-rated power converter and shutdown controller | Select for measured load, crank, transient, reverse-polarity and key-off behavior | $80–250 allowance | [Power design research](docs/installation.md) |
 | Fused distribution, rated wire and connectors | Select fuse from wire ampacity and approved source, not a generic value | $30–100 allowance | [Power design research](docs/installation.md) |
 | Isolated USB CAN interface | SocketCAN driver and verified hardware silent/listen-only operation; optional | $150–400 allowance | [VScom isolated adapter example](https://www.vscom.de/datasheet/430_datasheet.pdf), [SocketCAN](https://docs.kernel.org/networking/can.html) |
