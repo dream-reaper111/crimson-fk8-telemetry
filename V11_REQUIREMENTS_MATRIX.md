@@ -17,7 +17,7 @@ Audited against V10 commit `ea2ab9559174d73d097e4e036c55dc726ed09d43` on 2026-12
 | Authenticated wireless | WSS option, token revoke | HTTPS static dashboard, private cert tool and thread-safe revocation | IMPLEMENTED AND VERIFIED |
 | Private AP and BLE pairing | Discovery only | No automated AP or sensor profile pairing | NOT IMPLEMENTED |
 | Persistent GPS | In-memory route | SQLite route store, GPSD/NMEA recorder, GPX/GeoJSON import/export data | IMPLEMENTED AND VERIFIED |
-| Offline map tiles, interactive route playback | Canvas illustration | No licensed map package or route playback binding | PARTIAL |
+| Offline map tiles, interactive route playback | Canvas illustration | Local GPX/GeoJSON route import, scrub, play, comparison and elevation verified in Chromium; no licensed map tiles or direct SQLite browser binding | PARTIAL |
 | Cobra RAD 480i direct alerts | No documented API | Manufacturer app compatibility researched; direct alert interface remains unavailable | BLOCKED |
 | External receiver alerts | Fresh read-only feed | SQLite alert history, deduplication, CLI recorder | IMPLEMENTED AND VERIFIED |
 | Browser service journal | Local browser JSON | Non-destructive SQLite migration with deduplication | IMPLEMENTED AND VERIFIED |

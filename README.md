@@ -8,6 +8,8 @@ This is my auxiliary telemetry display for a red 2017 Civic Type R FK8. I want t
 
 ![V11 portrait tablet rendering](docs/screenshots/v11-twin-600x1024.png)
 
+![V11 local GPS route playback from imported fixture](docs/screenshots/v11-route-1280x720.png)
+
 V11 keeps the V9/V10 offline simulator and adds a conceptual WebGL twin, persistent GPS routes, per-vehicle measured baselines, advanced offline DBC decoding, receiver event history, a browser-journal migration path, and an optional authenticated HTTPS dashboard. The display still starts in **SIMULATED** mode. The actual owner photograph is intact. No live-car, Pi, tablet, radio harness, Cobra, or FlashPro hardware integration was verified for this branch.
 
 ## Run it on a Linux bench
@@ -75,7 +77,7 @@ Open `http://127.0.0.1:18765/` on the tablet. Verify the Pi host key. The V10 [a
 
 The passive CAN tools are for an already verified silent interface or a virtual bench interface. They never transmit or configure a bus. The V10 classic decoder remains available; `can_dbc.py` adds offline multiplexed, signed, extended-ID and CAN FD DBC decoding with a definition hash. A user-supplied DBC is bench evidence only; live vehicle decoding still requires independently verified definitions. See [CANBUS.md](CANBUS.md).
 
-The [GPS module](GPS.md) parses NMEA or local gpsd fixes, stores private routes in SQLite, and imports or exports GPX and GeoJSON. Lap timing requires an explicit closed-course session and a start point. It has software tests, not GPS hardware validation.
+The [GPS module](GPS.md) parses NMEA or local gpsd fixes, stores private routes in SQLite, and imports or exports GPX and GeoJSON. The GPS page can play and compare local route files without uploading coordinates. Lap timing requires an explicit closed-course session and a start point. It has software tests, not GPS hardware validation.
 
 The Cobra RAD 480i remains the owner's receiver. The external feed adapter, SQLite event history and dashboard demo are separate. Cobra's supported app connection does not establish a documented direct alert API for this project. [RECEIVERS.md](RECEIVERS.md) records the boundary. Existing Hondata CSV import and normalized external feed remain; direct FlashPro streaming and tuning commands are absent.
 

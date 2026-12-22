@@ -46,6 +46,8 @@ python3 scripts/v11_report.py sessions/fk8.sqlite SESSION_ID /tmp/fk8-dossier.pd
 
 The journal command creates the vehicle row if needed and leaves the source JSON untouched. The DBC command is **bench decoding only**; a DBC file alone never authorizes live FK8 signal interpretation.
 
+To review a route in the browser, open **GPS Track**, choose a local `.gpx` or `.geojson` file under **Local route**, and use the slider or Play button. A second file can be selected under **Compare**. The page labels imported coordinates and keeps them in browser memory; it does not upload them or treat them as live GPS.
+
 On Raspberry Pi OS 64-bit, the existing systemd installer can be used after target verification:
 
 ```bash

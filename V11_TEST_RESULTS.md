@@ -8,12 +8,12 @@
 | `node tests/test_ui.cjs` | pass | pass; 16 inherited pages and 49,000 Canvas calls |
 | `python3 tests/browser_v10.py` | pass | pass; 7 viewports, navigation and settings |
 | `python3 tests/browser_wireless_v10.py` | pass | pass; authenticated stream and revocation |
-| `python3 tests/browser_v11.py` | not present | pass; WebGL at 800×480, 1280×720, 1920×1080, 600×1024; forced 2D fallback |
+| `python3 tests/browser_v11.py` | not present | pass; WebGL at 800×480, 1280×720, 1920×1080, 600×1024; forced 2D fallback; local route import/playback |
 | `bash -n` installer, uninstaller and launcher | pass | pass |
 
 V11 Python fixtures cover multiplexed Intel/Motorola DBC signals, signed scaling, extended ID, offline CAN FD, GPS persistence and invalid import rollback, independent measured model training, per-vehicle isolation, journal deduplication, receiver event history, missing-hardware statuses, ignition state transitions, real loopback HTTPS, token expiration/revocation, certificate generation and a populated six-page PDF dossier. Existing PDF tests remain in the full suite.
 
-Real Chromium screenshots: [1280×720 twin](docs/screenshots/v11-twin-1280x720.png) and [600×1024 twin](docs/screenshots/v11-twin-600x1024.png). The embedded original photograph was compared to the V10 base commit by SHA-256 extraction and matched exactly.
+Real Chromium screenshots: [1280×720 twin](docs/screenshots/v11-twin-1280x720.png), [600×1024 twin](docs/screenshots/v11-twin-600x1024.png) and [local route playback](docs/screenshots/v11-route-1280x720.png). The embedded original photograph was compared to the V10 base commit by SHA-256 extraction and matched exactly.
 
 ## Performance and endurance
 

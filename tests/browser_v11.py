@@ -60,6 +60,23 @@ def main():
             assert fallback.evaluate("document.querySelector('#sceneCanvas').width > 0")
             fallback.close()
             checked.append("forced 2D fallback")
+            route = browser.new_page(viewport={"width": 1280, "height": 720})
+            route.goto((ROOT / "FK8_R_Telemetry.html").as_uri())
+            route.locator('button[data-page="gps"]').click()
+            fixture = b'{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"timestamps":[100,101,102],"accuracy_m":[3,4,3]},"geometry":{"type":"LineString","coordinates":[[-105,39,1500],[-104.999,39.001,1501],[-104.998,39.002,1502]]}}]}'
+            route.locator("#routeReplayFile").set_input_files({"name":"local.geojson","mimeType":"application/geo+json","buffer":fixture})
+            route.wait_for_function("document.querySelector('#routeReplayStatus').textContent.includes('3 POINTS')")
+            assert route.evaluate("window.crimsonRoutePlayback.preview.length === 3")
+            route.locator("#routeReplayPosition").fill("2")
+            assert route.locator("#routeReplayPosition").input_value() == "2"
+            route.locator("#routeReplayPlay").click()
+            assert route.locator("#routeReplayPlay").inner_text() == "Pause"
+            route.locator("#routeReplayPlay").click()
+            route.screenshot(path=str(OUT / "v11-route-1280x720.png"), full_page=True)
+            route.locator("#routeCompareFile").set_input_files({"name":"bad.geojson","mimeType":"application/geo+json","buffer":b"{}"})
+            assert "REJECTED" in route.locator("#routeReplayStatus").inner_text()
+            route.close()
+            checked.append("local route import/playback")
             print("Digital twin browser checks passed: " + ", ".join(checked))
         finally:
             browser.close()

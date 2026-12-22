@@ -23,4 +23,5 @@ See [implementation report](docs/V9_IMPLEMENTATION_REPORT.md) for verification l
 - Added offline DBC multiplex/CAN FD/extended-ID decoding, persistent GPS routes and imports, per-vehicle measured historical baselines, receiver alert history and idempotent browser-journal migration.
 - Added authenticated HTTPS dashboard service, private certificate provisioning, hardware readiness report and ignition shutdown state machine. Fixed SQLite access-store thread safety found in TLS tests.
 - Added a six-page multi-source owner PDF dossier and an opt-in, reversible Chromium kiosk service for Raspberry Pi OS desktop.
+- Added offline local GPX/GeoJSON route playback, spatial comparison and elevation rendering to the GPS page; imported traces are labelled separately from live GPS.
 - Preserved the V10 read-only vehicle paths. No radio wiring, Pi power hardware, Cobra direct alerts or new vehicle definitions were validated.

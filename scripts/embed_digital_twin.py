@@ -84,4 +84,38 @@ if '<script id="profileSelectorModule">' in page:
     page = prefix + profile_block + suffix
 else:
     replace_once('</body>', profile_block + '</body>')
+
+if 'id="routeReplayCanvas"' not in page:
+    replace_once('<div id="gpsLapList" class="v7-list"></div>',
+                 '<div id="gpsLapList" class="v7-list"></div>'
+                 '<div class="route-replay"><div class="v7-inline">'
+                 '<label>Local route <input id="routeReplayFile" type="file" accept=".gpx,.geojson,.json"></label>'
+                 '<label>Compare <input id="routeCompareFile" type="file" accept=".gpx,.geojson,.json"></label>'
+                 '<button id="routeReplayPlay">Play</button>'
+                 '<input id="routeReplayPosition" type="range" min="0" max="0" value="0" aria-label="Route playback position">'
+                 '</div><small id="routeReplayStatus" class="tiny">LOCAL FILE ONLY · NO ROUTE LOADED</small>'
+                 '<canvas id="routeReplayCanvas" aria-label="Imported local GPS route playback and elevation"></canvas></div>')
+    replace_once('</style>', '.route-replay{margin-top:12px;border:1px solid var(--line);padding:8px}'
+                 '.route-replay .v7-inline{display:flex;gap:6px;flex-wrap:wrap;align-items:center}'
+                 '.route-replay input[type=file]{max-width:180px;font-size:10px}'
+                 '#routeReplayPosition{flex:1;min-width:90px}'
+                 '#routeReplayCanvas{display:block;width:100%;height:220px;margin-top:8px;border:1px solid var(--line)}'
+                 '</style>')
+if 'routeDisplayPath=' not in page:
+    replace_once('function drawGPS(c,w,h,C){if(gpsPath.length<2){txt(c,"WAITING FOR LOCAL GPS TRACE",w/2,h/2,C.muted,12,"center");return}let first=gpsPath[0],pts=gpsPath.map(',
+                 'function drawGPS(c,w,h,C){let imported=typeof window!=="undefined"?window.crimsonRoutePlayback:null;'
+                 'let routeDisplayPath=gpsPath.length>=2?gpsPath:(imported?.preview||[]);'
+                 'if(routeDisplayPath.length<2){txt(c,"WAITING FOR LOCAL GPS TRACE",w/2,h/2,C.muted,12,"center");return}'
+                 'let first=routeDisplayPath[0],pts=routeDisplayPath.map(')
+    replace_once('circle(c,...line.at(-1),5,C.accent,C.accent);if(gpsLine){',
+                 'circle(c,...line[gpsPath.length>=2?line.length-1:Math.min(imported.index,line.length-1)],5,C.accent,C.accent);'
+                 'if(gpsPath.length<2)txt(c,"IMPORTED LOCAL ROUTE · NOT LIVE GPS",w/2,22,C.accent2,10,"center");if(gpsLine){')
+route_source = (ROOT / "frontend/route_playback.js").read_text()
+route_block = '<script id="routePlaybackModule">' + route_source + '</script>'
+if '<script id="routePlaybackModule">' in page:
+    prefix, remainder = page.split('<script id="routePlaybackModule">', 1)
+    _, suffix = remainder.split('</script>', 1)
+    page = prefix + route_block + suffix
+else:
+    replace_once('</body>', route_block + '</body>')
 target.write_text(page)
